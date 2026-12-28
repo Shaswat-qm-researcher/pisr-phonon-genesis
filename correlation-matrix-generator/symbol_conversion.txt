@@ -28,6 +28,7 @@
 # DT_A_AGL  : Acoustic Debye Temperature
 # DT        : Debye Temperature (Materials Project)
 # Cp_300    : Heat Capacity at Constant Pressure (300 K)
+# Cp_NA_300 : Heat Capacity at Constant Pressure per Atom (300 K)
 # Cv_300    : Heat Capacity at Constant Volume (300 K)
 # TC_300    : Lattice Thermal Conductivity (300 K)
 # TEX_300   : Thermal Expansion Coefficient (300 K)
@@ -62,6 +63,7 @@ DT_AGL = $\Theta_D$
 DT_A_AGL = $\Theta_{D,a}$
 DT = $\Theta_D$
 Cp_300 = $C_p$
+Cp_NA_300 = $C_p/N_A$
 Cv_300 = $C_v$
 TC_300 = $\kappa$
 TEX_300 = $\alpha$

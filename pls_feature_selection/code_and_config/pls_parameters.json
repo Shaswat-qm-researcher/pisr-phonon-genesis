@@ -104,6 +104,16 @@
       "expected_top_features": 4,
       "notes": "Debye temperature has strong linear correlation with elastic moduli. NLR typically retains SM, YM, VPA, D."
     },
+    "heat_capacity_per_atom": {
+      "target_column": ["Cp_NA_300"],
+      "pls_recommended_features": ["SM", "YM", "EPA", "VPA", "D"],
+      "n_components": 5,
+      "loading_threshold": 0.10,
+      "nlr_relative_gain_threshold": 0.05,
+      "nlr_delta_r2_floor": 0.001,
+      "expected_top_features": 5,
+      "notes": "Used in the manuscript. Cp_NA_300 = Cp_300 / NA, which removes the trivial scaling with cell size."
+    },
     "heat_capacity": {
       "target_column": ["Cp_300", "Cv_300"],
       "pls_recommended_features": ["NA", "PR", "PUGR", "VPA", "SM", "YM"],
@@ -112,7 +122,7 @@
       "nlr_relative_gain_threshold": 0.05,
       "nlr_delta_r2_floor": 0.001,
       "expected_top_features": 6,
-      "notes": "Heat capacity depends on number of atoms (Dulong-Petit) and bonding character"
+      "notes": "SUPERSEDED by heat_capacity_per_atom. Per-cell heat capacity is dominated by the number of atoms (NA alone gives R2 = 0.97)."
     },
     "thermal_expansion": {
       "target_column": ["TE_300", "TEX_300"],
@@ -186,6 +196,7 @@
       "DT_AGL": "$\\Theta_D$",
       "DT_A_AGL": "$\\Theta_{D,a}$",
       "Cp_300": "$C_p$",
+      "Cp_NA_300": "$C_p/N_A$",
       "Cv_300": "$C_v$",
       "TC_300": "$\\kappa$",
       "TE_300": "$\\alpha$",
@@ -196,7 +207,7 @@
   },
 
   "columns_to_drop": {
-    "identifiers": ["MP_ID", "auid", "formula"],
+    "identifiers": ["material_id", "auid", "formula"],
     "description": "Non-numerical columns that must be removed before PLS training",
     "reason": "These are string identifiers with no numerical meaning for regression"
   },
@@ -237,7 +248,7 @@
 
   "usage_notes": {
     "critical_warnings": [
-      "⚠️ ALWAYS drop 'MP_ID', 'auid', and 'formula' before training",
+      "⚠️ ALWAYS drop 'material_id', 'auid', and 'formula' before training",
       "⚠️ Features must be standardized (StandardScaler) for valid loadings",
       "⚠️ Ensure target property has no missing values",
       "⚠️ Check for multicollinearity (VIF) in selected features"

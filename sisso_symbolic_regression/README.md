@@ -14,7 +14,7 @@ A comprehensive workflow repository for material property prediction using SISSO
 ## Overview
 
 This repository contains:
-- **SISSO input files** (`train.dat`, `SISSO.in`) for four property runs
+- **SISSO input files** (`train.dat`, `SISSO.in`) for each property run
 - **SISSO output files** with best equations, SIS subspaces, and top-ranked models
 - **Post-processing notebook** for evaluating SISSO equations, generating parity plots, and exporting results with conformal prediction intervals
 - **Material classifier** for per-class and per-crystal-system performance breakdown
@@ -27,11 +27,43 @@ This repository contains:
 |---|---|---|---|---|---|---|
 | Debye Temperature (phonopy + elastic) | $\Theta_D$ | `DT` | MP | 6,275 | `Debye_temperature_phonopy` | ✅ Yes |
 | Debye Temperature (elastic only) | $\Theta_D$ | `DT` | MP | 6,275 | `Debye_temperature` | Reference run |
-| Specific Heat (const. pressure, 300 K) | $C_p$ | `Cp_300` | AFLOW | 5,077 | `Specific_heat_at_constant_pressure` | ✅ Yes |
+| Specific Heat per atom (const. pressure, 300 K) | $C_p/N_A$ | `Cp_NA_300` | AFLOW | 5,077 | `Specific_heat_Cp_NA` | ✅ Yes |
+| Specific Heat per cell (const. pressure, 300 K) | $C_p$ | `Cp_300` | AFLOW | 5,077 | `Specific_heat_at_constant_pressure` | ❌ Superseded |
 | Lattice Thermal Conductivity (300 K) | $\kappa$ | `TC_300` | AFLOW | 5,077 | `Thermal_conductivity` | ✅ Yes |
 
 > **Important — two Θ_D runs for MP:**  
 > `Debye_temperature_phonopy` is the **primary manuscript run**. Its training data (`train.dat`) uses a mixed Debye temperature dataset: 4,882 compounds from elastic (`sound_velocity_elastic`) and 1,394 from harmonic phonon calculations (`PDOS_phonopy`), and uses `material_id` (mp-xxxx) as the sample identifier. `Debye_temperature` is a reference run that used elastic-derived DT only and chemical formulae as sample identifiers. All post-processing results and classifier outputs for the MP Θ_D dataset correspond to the `Debye_temperature_phonopy` run.
+
+---
+
+## Specific Heat: Old Equation (Superseded) and New Equation
+
+The first version of this repository fitted C_p **per unit cell**. That equation is **superseded**; its files are kept for reference. The manuscript uses an equation fitted to C_p **per atom** (C_p/N_A).
+
+| | Equation (k_B units) | Status |
+|---|---|---|
+| Old | C_p = 3.761·N_A·ν·exp(G/B)·V_atom^(1/6) + 0.143 | ❌ Superseded |
+| New | C_p/N_A = 3.311 − 0.0574·(1/V_atom)^(1/3)·(1/ρ)^(1/2)·(G+E)/G^(1/3) | ✅ Manuscript, Eq. 12 |
+
+**Why C_p is fitted per atom**
+
+- **Cell size dominates C_p per cell.** C_p per cell scales with the number of atoms: N_A alone gives R² = 0.97. The R² of 0.99 of the old fit falls to 0.62 when the same predictions are compared per atom.
+- **Dependence on the unit cell.** In the old equation, the constant 0.143 is not multiplied by N_A, so the C_p per atom changes if the same crystal is described by a different unit cell.
+- **Physics.** N_A only counts the 3N_A vibrational modes. It carries no information on how many of them are thermally excited at 300 K.
+- **Independent data.** Against phonon-based DFT for 21 stable compounds, the maximum error is 69% for the old equation and 15% for the new one.
+
+**Interpretation of the new equation**
+
+- The first term is close to the Dulong–Petit limit (3 k_B per atom), and the second subtracts the modes not yet excited at 300 K, using the same stiffness, volume and density terms that control Θ_D.
+- C_p per cell is N_A × (C_p/N_A), so the value per atom does not depend on the chosen cell.
+
+| Test | Old equation | New equation |
+|---|---|---|
+| Per cell, AFLOW (5,077): R² / MAE | 0.990 / 1.10 k_B | **0.998 / 0.45 k_B** |
+| Per atom, AFLOW (5,077): R² / MAE | 0.62 / 0.11 k_B | **0.86 / 0.05 k_B** |
+| vs. phonon DFT (21 compounds): mean / max error | 18.8% / 69% | **5.1% / 15%** |
+
+Compound-by-compound values of both equations: [`Cp_old_vs_new_comparison.xlsx`](SISSO_post_processing/results/Specific_heat_Cp_NA/Cp_old_vs_new_comparison.xlsx).
 
 ---
 
@@ -48,7 +80,10 @@ sisso_symbolic_regression/
 │   │   ├── Debye_temperature/                 # Reference run — elastic DT only
 │   │   │   ├── SISSO.in    # 6,275 samples, 4 features: SM, YM, VPA, D
 │   │   │   └── train.dat   # formula | DT | SM | YM | VPA | D
-│   │   ├── Specific_heat_at_constant_pressure/
+│   │   ├── Specific_heat_Cp_NA/               ★ MANUSCRIPT — C_p/N_A
+│   │   │   ├── SISSO.in    # 5,077 samples, 5 features: SM, YM, EPA, D, VPA
+│   │   │   └── train.dat   # formula | Cp_NA_300 | SM | YM | EPA | D | VPA
+│   │   ├── Specific_heat_at_constant_pressure/   # Superseded — C_p per cell
 │   │   │   ├── SISSO.in    # 5,077 samples, 5 features: NA, PR, PUGR, SM, VPA
 │   │   │   └── train.dat   # formula | Cp_300 | NA | PR | PUGR | SM | VPA
 │   │   └── Thermal_conductivity/
@@ -70,7 +105,11 @@ sisso_symbolic_regression/
 │       │   ├── SISSO.out
 │       │   ├── SIS_subspaces/
 │       │   └── Models/
-│       ├── Specific_heat_at_constant_pressure/
+│       ├── Specific_heat_Cp_NA/               ★ MANUSCRIPT — C_p/N_A
+│       │   ├── SISSO.out                      # Best eq., RMSE = 0.104, MaxAE = 2.046 k_B/atom
+│       │   ├── SIS_subspaces/
+│       │   └── Models/
+│       ├── Specific_heat_at_constant_pressure/   # Superseded — C_p per cell
 │       │   ├── SISSO.out
 │       │   ├── SIS_subspaces/
 │       │   └── Models/
@@ -82,7 +121,7 @@ sisso_symbolic_regression/
 ├── SISSO_post_processing/
 │   ├── codes/
 │   │   ├── SISSO_postprocessing.ipynb
-│   │   ├── SISSO_postprocessing_input_data.xlsx  # 3 property sheets
+│   │   ├── SISSO_postprocessing_input_data.xlsx  # One sheet per property run
 │   │   ├── symbol_conversion.txt
 │   │   ├── requirements.txt
 │   │   └── README.md
@@ -93,7 +132,11 @@ sisso_symbolic_regression/
 │       ├── Debye_temp_AFLOW/
 │       │   ├── Debye_temp_AFLOW_predictions.pdf
 │       │   └── Debye_temp_AFLOW_results.xlsx
-│       ├── Specific_heat/
+│       ├── Specific_heat_Cp_NA/              ★ MANUSCRIPT
+│       │   ├── Cp_NA_300K_AFLOW_prediction_plot.pdf
+│       │   ├── Cp_NA_300K_AFLOW_results.xlsx
+│       │   └── Cp_old_vs_new_comparison.xlsx
+│       ├── Specific_heat/                    # Superseded — C_p per cell
 │       │   ├── Cp_300K_AFLOW_prediction_plot.pdf
 │       │   └── Cp_300K_AFLOW_results.xlsx
 │       └── Lattice_therm_cond/
@@ -112,7 +155,8 @@ sisso_symbolic_regression/
     └── results/
         ├── Debye_temp_MP_classified_materials.xlsx     # Mixed DT source (phonopy + elastic)
         ├── Debye_temp_AFLOW_classified_materials.xlsx
-        ├── Cp_300K_AFLOW_classified_materials.xlsx
+        ├── Cp_NA_300K_AFLOW_classified_materials.xlsx  # New C_p equation (manuscript)
+        ├── Cp_300K_AFLOW_classified_materials.xlsx     # Old C_p equation (superseded)
         └── Lattice_thermal_conductivity_300K_AFLOW_classified_materials.xlsx
 ```
 
@@ -126,10 +170,11 @@ sisso_symbolic_regression/
 |---|---|---|---|---|---|---|
 | Θ_D (MP, phonopy+elastic) ★ | `Debye_temperature_phonopy` | `((SM+YM)/cbrt(VPA))/sqrt(YM×D)` | 149.743 | −6.478 | 22.44 | 100.77 |
 | Θ_D (MP, elastic only) | `Debye_temperature` | `((SM+YM)/cbrt(VPA))/sqrt(YM×D)` | 150.081 | −0.762 | 1.72‡ | 23.19‡ |
-| C_p (AFLOW) | `Specific_heat_at_constant_pressure` | `(NA×PR×exp(PUGR))×cbrt(sqrt(VPA))` | 3.761 | 0.143 | 2.37‡ | 36.67‡ |
-| κ (AFLOW) | `Thermal_conductivity` | `cbrt(SM×NA)/((NA/SM)×sqrt(D))` | 0.279 | −0.344 | 2.36‡ | 41.31‡ |
+| C_p/N_A (AFLOW) ★ | `Specific_heat_Cp_NA` | `((SM+YM)/sqrt(D))/cbrt(SM×VPA)` | −0.05737 | 3.3113 | 0.104 | 2.05 |
+| C_p per cell (AFLOW) — superseded | `Specific_heat_at_constant_pressure` | `(NA×PR×exp(PUGR))×cbrt(sqrt(VPA))` | 3.761 | 0.143 | 2.37 | 36.67 |
+| κ (AFLOW) | `Thermal_conductivity` | `cbrt(SM×NA)/((NA/SM)×sqrt(D))` | 0.279 | −0.344 | 2.36 | 41.31 |
 
-> †RMSE and MaxAE from `SISSO.out` are in standardised training-space units for all runs except Θ_D phonopy, which uses original units (K).  
+> †RMSE and MaxAE as printed in `SISSO.out`, in the units of the fitted target: K for Θ_D (phonopy), k_B/atom for C_p/N_A, k_B/cell for C_p per cell, W/m·K for κ.  
 > ‡Standardised units — see post-processing results below for original-unit metrics.
 
 ### Post-Processing Results (original units, with conformal prediction)
@@ -138,7 +183,8 @@ sisso_symbolic_regression/
 |---|---|---|---|---|---|---|---|
 | Θ_D ★ | MP (phonopy+elastic) | 6,276 | 0.9825 | 23.12 K | 10.04 K | 97.20 K (Al₂O₃) | 95.0% |
 | Θ_D | AFLOW | 5,077 | 0.9938 | 14.00 K | 10.21 K | 49.86 K (Eu₂F₈Mg₂) | 95.1% |
-| C_p | AFLOW | 5,077 | 0.9902 | 2.37 J/K·cell | 1.10 J/K·cell | 36.70 J/K·cell (Li₄₀Pb₁₂) | 95.1% |
+| C_p, new equation ★ | AFLOW | 5,077 | 0.9982 | 1.02 k_B/cell | 0.45 k_B/cell | 24.55 k_B/cell (O₈Pa₄) | 95.1% |
+| C_p, old equation (superseded) | AFLOW | 5,077 | 0.9902 | 2.37 k_B/cell | 1.10 k_B/cell | 36.70 k_B/cell (Li₄₀Pb₁₂) | 95.1% |
 | κ | AFLOW | 5,077 | 0.9456 | 2.36 W/m·K | 1.27 W/m·K | 41.35 W/m·K (N₄) | 95.1% |
 
 ★ = manuscript result
@@ -214,7 +260,7 @@ cp /path/to/SISSO/SISSO .
 | `rung` | 3 | Feature-space tier (depth of expression tree) |
 | `fcomplexity` | 7 | Max operators per feature |
 | `nf_sis` | 200 | SIS-selected subspace size |
-| `ops` | `(+)(-)(*)(/)(exp)(exp-)(^-1)(^2)(^3)(sqrt)(cbrt)(\|-\|)(^6)(sin)(cos)` | Operator set |
+| `ops` | `(+)(-)(*)(/)(exp)(exp-)(^-1)(^2)(^3)(sqrt)(cbrt)(\|-\|)(^6)(sin)(cos)` | Operator set (the `Specific_heat_Cp_NA` run does not use `\|-\|`) |
 | `method_so` | `L0` | Sparse regression method |
 | `metric` | `RMSE` | Model selection metric |
 | `nmodels` | 200 | Top models saved |
@@ -261,7 +307,8 @@ Space-separated, no header line, no missing values. First column: sample identif
 |---|---|---|---|---|
 | Θ_D — MP ★ | `Debye_temperature_phonopy` | `material_id` (mp-xxxx) | 4 | `SM`, `YM`, `D`, `VPA` |
 | Θ_D — MP (ref.) | `Debye_temperature` | formula | 4 | `SM`, `YM`, `VPA`, `D` |
-| C_p — AFLOW | `Specific_heat_at_constant_pressure` | formula | 5 | `NA`, `PR`, `PUGR`, `SM`, `VPA` |
+| C_p/N_A — AFLOW ★ | `Specific_heat_Cp_NA` | formula | 5 | `SM`, `YM`, `EPA`, `D`, `VPA` |
+| C_p per cell — AFLOW (superseded) | `Specific_heat_at_constant_pressure` | formula | 5 | `NA`, `PR`, `PUGR`, `SM`, `VPA` |
 | κ — AFLOW | `Thermal_conductivity` | formula | 5 | `SM`, `YM`, `NA`, `NE`, `D` |
 
 > **Note on column order:** SISSO assigns units by column position via `funit`. The two Θ_D runs have the same four features but in different orders (`SM YM D VPA` vs `SM YM VPA D`), resulting in different unit groupings. Always verify `funit` against the column order in `train.dat` before running.
@@ -273,7 +320,8 @@ One sheet per property. Must contain a formula/ID column, the target property co
 | Sheet name | Target | Descriptor columns | DT source |
 |---|---|---|---|
 | `Debye_temperature` | `DT` | `SM`, `YM`, `D`, `VPA` | Mixed (phonopy + elastic) |
-| `Cp (300 K)` | `Cp_300` | `NA`, `PR`, `PUGR`, `SM`, `VPA` | — |
+| `Cp_NA (300 K)` ★ | `Cp_300` (per cell), `Cp_NA_300` (per atom) | `NA`, `SM`, `YM`, `D`, `VPA` | — |
+| `Cp (300 K)` (superseded) | `Cp_300` | `NA`, `PR`, `PUGR`, `SM`, `VPA` | — |
 | `thermal_conductivity (300 K)` | `TC_300` | `SM`, `YM`, `NA`, `NE`, `D` | — |
 
 ### Equation syntax (post-processing notebook)
@@ -287,7 +335,11 @@ c0 + c1*((SM+YM)/VPA**(1/3)/((YM*D)**0.5))
 c0 + c1*((SM+YM)/VPA**(1/3)/((YM*D)**0.5))
 # c0 = -0.762,  c1 = 150.081
 
-# C_p — AFLOW:
+# C_p — AFLOW, new equation (MANUSCRIPT, Eq. 12):
+NA*(c0 + c1*(1/VPA)**(1/3)*(1/D)**(1/2)*(SM+YM)/SM**(1/3))
+# c0 = 3.311318336,  c1 = -0.05737438281   (remove the leading NA* for C_p per atom)
+
+# C_p — AFLOW, old equation (superseded):
 c0 + c1*(NA*PR*exp(PUGR)*VPA**(1/6))
 # c0 = 0.143,   c1 = 3.761
 
@@ -371,7 +423,15 @@ Each `*_classified_materials.xlsx` contains four sheets:
 
 **This work:**
 ```bibtex
-@article{
+@article{pathak2026debye,
+  title         = {Explainable Learning of Debye Temperature for Physics-Guided Materials Discovery},
+  author        = {Pathak, Shaswat and Dwivedi, Vardhman and Linda, Albert and Bhowmick, Somnath},
+  journal       = {arXiv preprint arXiv:2612.20764},
+  year          = {2026},
+  eprint        = {2612.20764},
+  archivePrefix = {arXiv},
+  primaryClass  = {cond-mat.mtrl-sci},
+  url           = {https://arxiv.org/abs/2612.20764}
 }
 ```
 
@@ -413,4 +473,4 @@ MIT License — see LICENSE file for details.
 - **[Materials Project](https://materialsproject.org)**: DFT-computed materials database.
 - **[AFLOW Consortium](https://aflow.org)**: High-throughput materials data.
 
-**Last Updated**: 29-10-2026
+**Last Updated**: 28-12-2026

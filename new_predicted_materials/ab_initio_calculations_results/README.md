@@ -2,7 +2,7 @@
 
 [← Main README](../README.md) · [python\_postprocessing\_codes →](../python_postporcessing_codes/README.md)
 
-First-principles calculation files for all 26 predicted compounds. Each compound folder follows a consistent three-module layout: 
+First-principles calculation files for the 23 predicted compounds (24 folders, because BeB₁₂N₂ has a trigonal and a triclinic structure) and 2 additional compounds from the arXiv version of the paper, Si₃N₄ and Cr₂N. Each compound folder follows a consistent three-module layout: 
 - OQMD source structures 
 - DFT elastic data 
 - Phonopy/DFPT phonon calculations.
@@ -24,30 +24,30 @@ First-principles calculation files for all 26 predicted compounds. Each compound
 ```
 ab_initio_calculations_results/
 │
-├── 📄 psudo_potentials_details.xlsx
+├── 📄 psudo_potentials_details.csv
 │
 ├── 📁 B13CN/
 ├── 📁 Be17V2/
 ├── 📁 Be3Cr2B/
 ├── 📁 Be7Cr4B/
 ├── 📁 BeB12N2 (Triclinic)/          ← DFPT method
-├── 📁 BeB12N2 (Trigonal)/
+├── 📁 BeB12N2 (Trigonal)/          ← dynamically unstable
 ├── 📁 BeB2/
 ├── 📁 BeV3N/
-├── 📁 Cr2N/
-├── 📁 Cr23C6/
+├── 📁 Cr2N/                        ← additional compound (known phase; arXiv version)
+├── 📁 Cr23C6/                      ← known phase
 ├── 📁 CrN2/
 ├── 📁 Li4BeN2/
 ├── 📁 Li4C3/
-├── 📁 LiB15/
+├── 📁 LiB15/                       ← dynamically unstable
 ├── 📁 LiBeB/
 ├── 📁 Mn2Be/
 ├── 📁 Mn2BeB2/
 ├── 📁 Mn8CN3/
 ├── 📁 MnBe2/
-├── 📁 Si3N4/
+├── 📁 Si3N4/                       ← additional compound (known phase; arXiv version)
 ├── 📁 Ti3C2N/
-├── 📁 Ti6Be23/
+├── 📁 Ti6Be23/                     ← dynamically unstable
 ├── 📁 Ti6C4N/
 ├── 📁 Ti6C5/
 ├── 📁 TiBeC/
@@ -56,7 +56,7 @@ ab_initio_calculations_results/
 
 | File / Folder | Description |
 |---|---|
-| [`psudo_potentials_details.xlsx`](./psudo_potentials_details.xlsx) | PAW pseudopotential versions used for each element across all calculations |
+| [`psudo_potentials_details.csv`](./psudo_potentials_details.csv) | PAW pseudopotential versions used for each element across all calculations |
 | `<Formula>/` | Self-contained calculation folder for each compound (see §3–4) |
 
 ---
@@ -69,7 +69,7 @@ Each compound folder contains up to three subfolders:
 |---|---|---|
 | `oqmd_structures/` | All compounds | Original POSCAR and INCAR retrieved from OQMD |
 | `DFT_elastic_data/` | All compounds | VASP inputs/output for elastic constant calculation |
-| `phonopy_calculations/` | 25 compounds | Phonopy finite-displacement phonon workflow |
+| `phonopy_calculations/` | All folders except BeB₁₂N₂ (Triclinic) | Phonopy finite-displacement phonon workflow |
 | `DFPT_Phonopy_calculations/` | BeB₁₂N₂ (Triclinic) only | DFPT-based phonon workflow |
 
 ---
@@ -164,4 +164,4 @@ BeB12N2 (Triclinic)/
 | [`KPATH.phonopy`](.) | `Step2_*/` | Defines the Brillouin zone path. Contains `DIM`, `NPOINTS`, `BAND` (fractional coordinates), and `BAND_LABELS`. |
 | [`elastic_vasp_output`](.) | `DFT_elastic_data/` | Raw VASP output containing the full C\_ij elastic tensor in GPa. |
 | [`DYNMAT`](.) | `Step2_DFPT_output/` | DFPT-only. Dynamical matrix written by VASP; converted to `FORCE_CONSTANTS` by Phonopy. |
-| [`psudo_potentials_details.xlsx`](./psudo_potentials_details.xlsx) | Root of this folder | PAW pseudopotential version for every element used across all 26 compounds. |
+| [`psudo_potentials_details.csv`](./psudo_potentials_details.csv) | Root of this folder | PAW pseudopotential version for every element used across all compounds. |

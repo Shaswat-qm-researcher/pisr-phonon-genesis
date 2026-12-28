@@ -108,7 +108,7 @@ jupyter notebook correlation_matrix_generator.ipynb
 
 **Before running correlation analysis, drop the following identifier columns:**
 - `auid` (AFLOW Unique ID)
-- `MP_ID` (Materials Project ID)
+- `material_id` (Materials Project ID)
 - `formula` (Chemical formula)
 - `species` (Constituent elements)
 - `is_stable` (Stability flag)
@@ -126,7 +126,7 @@ The notebook will prompt you to drop columns in **Step 2**. These non-numeric id
 The tool guides you through 7 interactive steps:
 
 1. **Load Data File** - Select Excel/CSV file from directory
-2. **Column Selection** - Drop identifier and categorical columns (`auid`, `MP_ID`, `formula`, `species`, `is_stable`, `IS_METAL`, `crystal_system`, `spacegroup`, `is_magnetic`, `ordering`, `debye_temperature_source`)
+2. **Column Selection** - Drop identifier and categorical columns (`auid`, `material_id`, `formula`, `species`, `is_stable`, `IS_METAL`, `crystal_system`, `spacegroup`, `is_magnetic`, `ordering`, `debye_temperature_source`)
 3. **Label Configuration** - Use column headings or load LaTeX symbols from `symbol_conversion.txt`
 4. **Calculate Correlation** - Pearson correlation coefficients computed automatically
 5. **Dynamic Sizing** - Figure dimensions calculated based on parameter count
@@ -213,7 +213,15 @@ The `results/` folder contains pre-generated outputs:
 If you use this code in your research, please cite:
 
 ```bibtex
-@article{
+@article{pathak2026debye,
+  title         = {Explainable Learning of Debye Temperature for Physics-Guided Materials Discovery},
+  author        = {Pathak, Shaswat and Dwivedi, Vardhman and Linda, Albert and Bhowmick, Somnath},
+  journal       = {arXiv preprint arXiv:2612.20764},
+  year          = {2026},
+  eprint        = {2612.20764},
+  archivePrefix = {arXiv},
+  primaryClass  = {cond-mat.mtrl-sci},
+  url           = {https://arxiv.org/abs/2612.20764}
 }
 ```
 
@@ -245,4 +253,4 @@ MIT License - See LICENSE file for details
 - The open-source Python community for excellent scientific computing libraries
 
 ---
-**Last Updated**: 28-10-2026
+**Last Updated**: 28-12-2026

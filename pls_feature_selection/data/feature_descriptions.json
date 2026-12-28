@@ -12,12 +12,12 @@
     "thermodynamic_(MP/AFLOW)": 8,
     "used_input_properties": 20,
     "predicted_target_properties": 3,
-    "target_property": ["Debye Temperature (DT/DT_AGL)", "Heat Capacity at Constant Pressure (Cp_300)", "Thermal Conductivity (TC_300)"],
+    "target_property": ["Debye Temperature (DT/DT_AGL)", "Heat Capacity at Constant Pressure per Atom (Cp_NA_300)", "Thermal Conductivity (TC_300)"],
     "note": "ID and formula columns must be dropped before PLS training"
   },
   
   "identifier_columns": {
-    "MP_ID": {
+    "material_id": {
       "full_name": "Materials Project ID",
       "description": "Unique identifier from Materials Project database",
       "type": "string",
@@ -71,7 +71,7 @@
       "unit": "Å³/atom",
       "type": "float",
       "physical_significance": "Interatomic distance indicator - inversely related to bond strength and phonon frequencies (Θ_D ∝ V_atom^(-1/3))",
-      "example": 10.95,
+      "example": 10.95
     },
     "D": {
       "full_name": "Mass Density",
@@ -79,7 +79,7 @@
       "unit": "g/cm³",
       "type": "float",
       "physical_significance": "Inertial mass in phonon frequencies (ω ∝ ρ^(-1/2)), affects sound velocity (v ∝ ρ^(-1/2))",
-      "example": 2.95,
+      "example": 2.95
       }
   },
 
@@ -160,7 +160,7 @@
       "unit": "GPa",
       "type": "float",
       "physical_significance": "Controls longitudinal sound velocity (v_l ∝ √(B/ρ)), related to Debye temperature through acoustic phonon branches",
-      "example": 72.68,
+      "example": 72.68
     },
     "SM": {
       "full_name": "Shear Modulus (Voigt-Reuss-Hill)",
@@ -168,7 +168,7 @@
       "unit": "GPa",
       "type": "float",
       "physical_significance": "Controls transverse sound velocity (v_t ∝ √(G/ρ)), DOMINANT role in Θ_D (SISSO: Θ_D ∝ G^1)",
-      "example": 39.17,
+      "example": 39.17
     },
     "YM": {
       "full_name": "Young's Modulus (Voigt-Reuss-Hill)",
@@ -176,7 +176,7 @@
       "unit": "GPa",
       "type": "float",
       "physical_significance": "Related to average elastic stiffness, linked to mean sound velocity (SISSO: Θ_D ∝ E^(1/2))",
-      "example": 99.66,
+      "example": 99.66
     },
     "PR": {
       "full_name": "Poisson's Ratio",
@@ -184,7 +184,7 @@
       "unit": "dimensionless",
       "type": "float",
       "physical_significance": "Bonding character indicator (covalent: ~0.1-0.25, metallic: ~0.3-0.4), relates to v_l/v_t ratio",
-      "example": 0.27,
+      "example": 0.27
     },
     "PUGR": {
       "full_name": "Pugh's Ratio",
@@ -192,7 +192,7 @@
       "unit": "dimensionless",
       "type": "float",
       "physical_significance": "Brittleness criterion: G/B>0.57 (brittle), G/B<0.57 (ductile); correlates with anharmonicity",
-      "example": 0.54,
+      "example": 0.54
     },
     "IPUGR": {
       "full_name": "Inverse Pugh's Ratio",
@@ -200,7 +200,7 @@
       "unit": "dimensionless",
       "type": "float",
       "physical_significance": "Ductility indicator - inverse of PUGR",
-      "example": 1.86,
+      "example": 1.86
     },
     "ANI": {
       "full_name": "Elastic Anisotropy",
@@ -208,7 +208,7 @@
       "unit": "dimensionless",
       "type": "float",
       "physical_significance": "Anisotropy in phonon group velocities - affects thermal conductivity directionality",
-      "example": 0.5,
+      "example": 0.5
     }
   },
 
@@ -219,7 +219,7 @@
       "unit": "m/s",
       "type": "float",
       "physical_significance": "Related to transverse acoustic phonon group velocity - two degenerate modes",
-      "example": 3724.75,
+      "example": 3724.75
     },
     "vl": {
       "full_name": "Longitudinal Speed of Sound",
@@ -227,7 +227,7 @@
       "unit": "m/s",
       "type": "float",
       "physical_significance": "Related to longitudinal acoustic phonon group velocity - one mode",
-      "example": 6651.19,
+      "example": 6651.19
     },
     "vm": {
       "full_name": "Average Speed of Sound",
@@ -235,7 +235,7 @@
       "unit": "m/s",
       "type": "float",
       "physical_significance": "Directly proportional to Debye temperature in classical theory (Θ_D ∝ v_m)",
-      "example": 4145.81,
+      "example": 4145.81
     },
     "gruneisen": {
       "full_name": "Grüneisen Parameter",
@@ -243,7 +243,7 @@
       "unit": "dimensionless",
       "type": "float",
       "physical_significance": "Controls thermal expansion (α ∝ γC_v/BV) and thermal conductivity (κ ∝ 1/γ²) - essential for predicting α and κ",
-      "example": 1.97,
+      "example": 1.97
     }
   },
 
@@ -257,7 +257,6 @@
       "example": 547.94,
       "calculation_method": "DFT phonon DOS and Sound velocity approximation from Materials Project"
     },
-      "label_source": {
     "debye_temperature_source": {
       "full_name": "debye_temperature_source",
       "description": "Label for where the Debye temperature is sorced from",
@@ -301,6 +300,15 @@
       "example": 10.84,
       "note": "AFLOW database only"
     },
+    "Cp_NA_300": {
+      "full_name": "Heat Capacity at Constant Pressure per Atom (300K)",
+      "description": "Cp_300 divided by the number of atoms in the cell (Cp_300 / NA)",
+      "unit": "kB/atom",
+      "type": "float",
+      "physical_significance": "SECONDARY TARGET - independent of the choice of unit cell; replaces Cp_300 as the target",
+      "example": 2.71,
+      "note": "AFLOW database only; derived column"
+    },
     "TEX_300": {
       "full_name": "Thermal Expansion Coefficient (300K)",
       "description": "Volumetric thermal expansion rate (α = (1/V)(∂V/∂T)_P)",
@@ -341,20 +349,20 @@
 
   "usage_notes": {
     "preprocessing_steps": [
-      "1. Drop identifier columns: MP_ID/auid and formula",
+      "1. Drop identifier columns: material_id/auid and formula",
       "2. Check for missing values (impute or remove)",
       "3. Standardize all features: μ=0, σ=1 (StandardScaler)",
       "4. Verify units are consistent across databases",
       "5. Optional: Remove outliers (>3σ) for robust training"
     ],
     "critical_warnings": [
-      "⚠️ MUST DROP 'MP_ID'/'auid' and 'formula' before PLS training",
+      "⚠️ MUST DROP 'material_id'/'auid' and 'formula' before PLS training",
       "⚠️ Features like vs, vl, vm are derived from BM, SM, D - creates multicollinearity",
       "⚠️ Materials Project and AFLOW have different column names - harmonize before merging"
     ],
     "database_differences": {
       "Materials_Project": {
-        "ID_column": "MP_ID",
+        "ID_column": "material_id",
         "debye_column": "DT",
         "additional_features": ["EFMR", "TM", "MSITE", "V"],
         "missing_features": ["gruneisen", "Cp_300", "TEX_300", "TC_300"]
@@ -362,7 +370,7 @@
       "AFLOW": {
         "ID_column": "auid",
         "debye_column": "DT_AGL",
-        "additional_features": ["ASPIN", "ENPA", "ANI", "DT_A_AGL", "gruneisen", "Cv_300", "Cp_300", "TEX_300", "TC_300", "VIB_EN_300", "VIB_FE_300"],
+        "additional_features": ["ASPIN", "ENPA", "ANI", "DT_A_AGL", "gruneisen", "Cv_300", "Cp_300", "Cp_NA_300", "TEX_300", "TC_300", "VIB_EN_300", "VIB_FE_300"],
         "missing_features": ["EFMR", "TM", "MSITE", "V"]
       }
     }

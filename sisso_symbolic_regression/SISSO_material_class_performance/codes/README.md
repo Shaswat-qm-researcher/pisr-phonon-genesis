@@ -221,15 +221,17 @@ A worked example is in `example_notebook.ipynb`.
 
 ### C_p — AFLOW dataset (5,077 compounds)
 
+Errors in k_B/cell. New = manuscript equation, fitted per atom (`Cp_NA_300K_AFLOW_classified_materials.xlsx`, input sheet `Cp_NA (300 K)`). Old = superseded equation, fitted per cell (`Cp_300K_AFLOW_classified_materials.xlsx`, input sheet `Cp (300 K)`). See [why the old equation was replaced](../../README.md#specific-heat-old-equation-superseded-and-new-equation).
+
 **Performance by class:**
 
-| Class | N | MAE (J/K·cell) | RMSE (J/K·cell) | R² |
-|---|---|---|---|---|
-| ALL | 5,077 | 8.21 | 12.29 | 0.7351 |
-| Transition Metal | 1,654 | 7.19 | 10.65 | 0.8034 |
-| Halide | 221 | 4.69 | 6.72 | 0.8688 |
-| Post-Transition | 139 | 5.22 | 7.82 | 0.9261 |
-| Oxide | 463 | 12.66 | 15.47 | 0.4992 |
+| Class | N | MAE (new) | RMSE (new) | R² (new) | MAE (old) | RMSE (old) | R² (old) |
+|---|---|---|---|---|---|---|---|
+| ALL | 5,077 | 0.45 | 1.02 | 0.9982 | 1.10 | 2.37 | 0.9901 |
+| Transition Metal | 1,654 | 0.41 | 1.18 | 0.9976 | 0.91 | 2.13 | 0.9922 |
+| Halide | 221 | 0.58 | 0.86 | 0.9978 | 1.03 | 1.57 | 0.9928 |
+| Post-Transition | 139 | 0.56 | 1.16 | 0.9984 | 1.31 | 3.72 | 0.9832 |
+| Oxide | 463 | 0.47 | 1.30 | 0.9965 | 1.30 | 2.28 | 0.9891 |
 
 ### κ — AFLOW dataset (5,077 compounds)
 

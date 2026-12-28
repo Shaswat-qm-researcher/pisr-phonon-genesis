@@ -110,14 +110,17 @@ Detailed documentation for all files in the `data/` folder.
 ## Processed Files (`data/processed/`)
 
 ### `AFLOW_cleaned_dataset.csv`
-- **Size**: ~1,300 KB
-- **Compounds**: 5,077 rows × 28 columns
-- **Format**: Tab-separated
+- **Size**: ~1,370 KB
+- **Compounds**: 5,077 rows × 33 columns
+- **Format**: Comma-separated
 
 | Abbreviation | Original AFLOW column | Unit |
 |---|---|---|
 | `auid` | `auid` | — |
 | `formula` | `compound` | — |
+| `species` | List of elements | — |
+| `spacegroup` | Space group number | — |
+| `crystal_system` | Crystal system | — |
 | `NE` | `nspecies` | — |
 | `NA` | `natoms` | — |
 | `BGAP` | `Egap` | eV |
@@ -139,24 +142,28 @@ Detailed documentation for all files in the `data/` folder.
 | `vl` | `ael_speed_sound_longitudinal` | m/s |
 | `vm` | `ael_speed_sound_average` | m/s |
 | `gruneisen` | `agl_gruneisen` | — |
-| `Cv_300` | `agl_heat_capacity_Cv_300K` | J/K.cell |
-| `Cp_300` | `agl_heat_capacity_Cp_300K` | J/K.cell |
+| `Cv_300` | `agl_heat_capacity_Cv_300K` | k_B/cell |
+| `Cp_300` | `agl_heat_capacity_Cp_300K` | k_B/cell |
 | `TEX_300` | `agl_thermal_expansion_300K` | 1/K |
 | `TC_300` | `agl_thermal_conductivity_300K` | W/m·K |
 | `VIB_EN_300` | `agl_vibrational_entropy_300K_atom` | eV/K·atom |
 | `VIB_FE_300` | `agl_vibrational_free_energy_300K_atom` | eV/atom |
+| `Cp_NA_300` | Computed: `Cp_300`/`NA` | k_B/atom |
 
 ---
 
 ### `AFLOW_only_dataset.csv`
 - **Size**: ~1,100 KB
-- **Compounds**: 4,206 rows × 28 columns
-- **Format**: Tab-separated
+- **Compounds**: 4,206 rows × 32 columns
+- **Format**: Comma-separated
 
 | Abbreviation | Original AFLOW column | Unit |
 |---|---|---|
 | `auid` | `auid` | — |
 | `formula` | `compound` | — |
+| `species` | List of elements | — |
+| `spacegroup` | Space group number | — |
+| `crystal_system` | Crystal system | — |
 | `NE` | `nspecies` | — |
 | `NA` | `natoms` | — |
 | `BGAP` | `Egap` | eV |
@@ -178,8 +185,8 @@ Detailed documentation for all files in the `data/` folder.
 | `vl` | `ael_speed_sound_longitudinal` | m/s |
 | `vm` | `ael_speed_sound_average` | m/s |
 | `gruneisen` | `agl_gruneisen` | — |
-| `Cv_300` | `agl_heat_capacity_Cv_300K` | J/K.cell |
-| `Cp_300` | `agl_heat_capacity_Cp_300K` | J/K.cell |
+| `Cv_300` | `agl_heat_capacity_Cv_300K` | k_B/cell |
+| `Cp_300` | `agl_heat_capacity_Cp_300K` | k_B/cell |
 | `TEX_300` | `agl_thermal_expansion_300K` | 1/K |
 | `TC_300` | `agl_thermal_conductivity_300K` | W/m·K |
 | `VIB_EN_300` | `agl_vibrational_entropy_300K_atom` | eV/K·atom |
@@ -189,13 +196,20 @@ Detailed documentation for all files in the `data/` folder.
 
 ### `MP_cleaned_dataset.csv`
 - **Size**: ~1,512 KB
-- **Compounds**: 6,432 rows × 24 columns
-- **Format**: Tab-separated
+- **Compounds**: 6,432 rows × 31 columns
+- **Format**: Comma-separated
 
 | Abbreviation | Original MP column | Unit |
 |---|---|---|
 | `material_id` | `material_id` | — |
 | `formula` | `formula_pretty` | — |
+| `species` | List of elements | — |
+| `spacegroup` | Space group number | — |
+| `crystal_system` | Crystal system | — |
+| `is_stable` | Stable on the MP convex hull (TRUE/FALSE) | — |
+| `IS_METAL` | `is_metal` | — |
+| `is_magnetic` | `is_magnetic` | — |
+| `ordering` | Magnetic ordering | — |
 | `NE` | `nelements` | — |
 | `NA` | `nsites` | — |
 | `BGAP` | `band_gap` | eV |
@@ -223,13 +237,16 @@ Detailed documentation for all files in the `data/` folder.
 
 ### `MP_cleaned_dataset_stable.csv`
 - **Size**: ~1,444 KB
-- **Compounds**: 6,276 rows × 24 columns
-- **Format**: Tab-separated
+- **Compounds**: 6,276 rows × 25 columns
+- **Format**: Comma-separated
 
 | Abbreviation | Original MP column | Unit |
 |---|---|---|
 | `material_id` | `material_id` | — |
 | `formula` | `formula_pretty` | — |
+| `species` | List of elements | — |
+| `spacegroup` | Space group number | — |
+| `crystal_system` | Crystal system | — |
 | `NE` | `nelements` | — |
 | `NA` | `nsites` | — |
 | `BGAP` | `band_gap` | eV |
@@ -249,9 +266,7 @@ Detailed documentation for all files in the `data/` folder.
 | `IPUGR` | Computed: BM/SM | — |
 | `DT` | `debye_temperature` | K |
 | `debye_temperature_source` | Label source for Debye temperature | —  |
-| `vs` | `sound_velocity.transverse` | m/s |
-| `vl` | `sound_velocity.longitudinal` | m/s |
-| `vm` | `sound_velocity.snyder_acoustic` (approx.) | m/s |
+| `DT_SISSO` | SISSO-predicted Debye temperature | K |
 
 ---
 
@@ -262,12 +277,12 @@ Detailed documentation for all files in the `data/` folder.
 
 | Column | Description |
 |--------|-------------|
-| `MP_ID` | Materials Project ID |
+| `MP_id` | Materials Project ID |
 | `MP_formula` | Formula from MP |
 | `MP_sg` | Space group number from MP |
 | `MP_species` | Element list from MP |
 | `MP_NA` | Number of atoms (MP) |
-| `AFLOW_ID` | AFLOW unique ID |
+| `AFLOW_id` | AFLOW unique ID |
 | `AFLOW_formula` | Formula from AFLOW |
 | `AFLOW_sg` | Space group number from AFLOW |
 | `AFLOW_species` | Element list from AFLOW |

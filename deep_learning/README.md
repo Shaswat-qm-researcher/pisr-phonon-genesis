@@ -35,7 +35,8 @@ Feed-forward deep neural networks (DNNs) trained on PLS-reduced AFLOW features t
     │   ├── 📄 Debye_temp_Loss_vs_Epoch.pdf
     │   ├── 📄 Debye_temp_5_Fold_CV_Plot.pdf
     │   └── 📊 Debye_temp_optimized_results.xlsx
-    ├── 📁 Specific_heat/          # Same structure
+    ├── 📁 Specific_heat_Cp_NA/    # Same structure — new C_p inputs (manuscript)
+    ├── 📁 Specific_heat/          # Same structure — old C_p inputs (superseded)
     └── 📁 Lattice_therm_cond/     # Same structure
 ```
  
@@ -102,8 +103,16 @@ Optimized architectures (5077 samples, 3553 train / 1524 test):
 | Property | Architecture | Parameters | LR / Epochs / Batch | Test $R^2$ |
 |---|---|---|---|---|
 | $\Theta_D$ | 512–256–128 | $1.7 \times 10^5$ | $10^{-3}$, 1000, 256 | > 0.99 |
-| $C_p$ | 256–128 | $3.5 \times 10^4$ | $10^{-4}$, 1000, 128 | > 0.99 |
+| $C_p$ (new inputs, manuscript) | 256–128 | $3.5 \times 10^4$ | $10^{-4}$, 1000, 128 | 0.998 |
+| $C_p$ (old inputs, superseded) | 256–128 | $3.5 \times 10^4$ | $10^{-4}$, 1000, 128 | 0.993 |
 | $\kappa$ | 128–64 | $0.9 \times 10^4$ | $10^{-2}$, 1000, 128 | ~0.96 |
+
+**Specific heat: old and new models.** Both predict $C_p$ per cell in $k_B$; they differ in the inputs. The old model used the features selected for $C_p$ per cell, a selection dominated by cell size. The new model uses the features selected for $C_p/N_A$, plus `NA` to convert to the cell. The old model is kept for reference; see the [SISSO README](../sisso_symbolic_regression/README.md#specific-heat-old-equation-superseded-and-new-equation).
+
+| Model | Inputs | Test $R^2$ | Test MAE | Test RMSE | Test max error |
+|---|---|---|---|---|---|
+| New (`Specific_heat_Cp_NA/`) | SM, YM, D, VPA, EPA, NA | 0.9979 | 0.35 | 1.09 | 24.5 |
+| Old (`Specific_heat/`) | NA, PR, PUGR, SM, VPA | 0.9933 | 0.80 | 1.94 | 23.1 |
 
 ### **Indicative runtimes for $\Theta_D$** (hardware-dependent)
 #### **Tested on:**
@@ -129,6 +138,20 @@ See [`requirements.txt`](requirements.txt) and [`install.py`](install.py).
 ---
 ## Citation
 
->If you use this data, please cite:
+If you use this data, please cite:
+
+```bibtex
+@article{pathak2026debye,
+  title         = {Explainable Learning of Debye Temperature for Physics-Guided Materials Discovery},
+  author        = {Pathak, Shaswat and Dwivedi, Vardhman and Linda, Albert and Bhowmick, Somnath},
+  journal       = {arXiv preprint arXiv:2612.20764},
+  year          = {2026},
+  eprint        = {2612.20764},
+  archivePrefix = {arXiv},
+  primaryClass  = {cond-mat.mtrl-sci},
+  url           = {https://arxiv.org/abs/2612.20764}
+}
+```
+
 
 ---

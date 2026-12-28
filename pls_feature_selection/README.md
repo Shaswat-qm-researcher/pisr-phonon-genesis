@@ -10,7 +10,7 @@
 This repository provides a complete Partial Least Squares Regression (PLS) framework (a Physics-Informed Machine Learning Framework) for identifying the most influential physical descriptors for predicting thermodynamic and transport properties of crystalline materials from latent machine learned space, including:
 
 - **Debye Temperature ($Θ_D$)**: Maximum phonon frequency cutoff
-- **Heat Capacity ($C_p$)**: Thermal energy storage at 300K
+- **Heat Capacity per atom ($C_p/N_A$)**: Thermal energy storage at 300K
 - **Thermal Conductivity ($\kappa$)**: Phonon-mediated heat transport at 300K
 
 ---
@@ -34,8 +34,9 @@ This repository provides a complete Partial Least Squares Regression (PLS) frame
 plsr_feature_selection/
 │
 ├── data/                                   # Input datasets
-│   ├── MP_cleaned_dataset.csv              # Materials Project: 6,433 compounds, 22 features
-│   ├── AFLOW_cleaned_dataset.csv           # AFLOW: 5,154 compounds, 29 features
+│   ├── MP_cleaned_dataset.csv              # Materials Project: 6,432 compounds, 31 columns
+│   ├── MP_phonon_derived_dataset.csv       # Phonon-derived Θ_D only: 1,396 entries (Fig. S2)
+│   ├── AFLOW_cleaned_dataset.csv           # AFLOW: 5,077 compounds, 33 columns
 │   ├── feature_descriptions.json           # Feature metadata & descriptions
 │   └── README.md                           # Data documentation
 │
@@ -75,18 +76,19 @@ jupyter notebook code_and_config/PLS_analysis.ipynb
 
 ## Input Datasets
 
-| Dataset | Source | Compounds | Features | Primary Targets |
+| Dataset | Source | Compounds | Columns | Primary Targets |
 |---------|--------|-----------|----------|-----------------|
-| `MP_cleaned_dataset.csv` | Materials Project | 6,433 | 22 | `DT` |
-| `AFLOW_cleaned_dataset.csv` | AFLOW Consortium | 5,154 | 29 | `DT_AGL`, `Cp_300`, `TC_300` |
+| `MP_cleaned_dataset.csv` | Materials Project | 6,432 | 31 | `DT` |
+| `MP_phonon_derived_dataset.csv` | Materials Project (phonon-derived Θ_D only) | 1,396 | 31 | `DT` |
+| `AFLOW_cleaned_dataset.csv` | AFLOW Consortium | 5,077 | 33 | `DT_AGL`, `Cp_NA_300`, `TC_300` |
 
-> ⚠️ Always drop `MP_ID` / `auid`, `formula`, and `debye_temperature_source` before training — these are string identifiers with no numerical meaning and will cause errors in scikit-learn.
+> ⚠️ Always drop the non-numeric columns (`material_id` / `auid`, `formula`, `species`, `crystal_system`, `is_stable`, `IS_METAL`, `is_magnetic`, `ordering`, `debye_temperature_source`) before training — these are labels with no numerical meaning and will cause errors in scikit-learn.
 
 ### Key Database Differences
 
 | Feature | Materials Project | AFLOW | Notes |
 |---------|-------------------|-------|-------|
-| ID Column | `MP_ID` | `auid` | Both must be dropped |
+| ID Column | `material_id` | `auid` | Both must be dropped |
 | Formula | `formula` | `formula` | Both must be dropped |
 | Debye Temp. | `DT` | `DT_AGL` | Primary target |
 | Fermi Energy | `EFMR` | ❌ | MP-only |
@@ -96,7 +98,8 @@ jupyter notebook code_and_config/PLS_analysis.ipynb
 | Anisotropy | ❌ | `ANI` | AFLOW-only |
 | Grüneisen γ | ❌ | `gruneisen` | AFLOW-only; critical for κ and α |
 | Heat Cap. (C_v) | ❌ | `Cv_300` | AFLOW-only |
-| Heat Cap. (C_p) | ❌ | `Cp_300` | Secondary target — AFLOW-only |
+| Heat Cap. (C_p) | ❌ | `Cp_300` | Per cell — AFLOW-only; superseded as a target |
+| Heat Cap. per atom (C_p/N_A) | ❌ | `Cp_NA_300` | Secondary target — `Cp_300`/`NA` |
 | Thermal Exp. | ❌ | `TEX_300` | AFLOW-only |
 | Thermal Cond. | ❌ | `TC_300` | Secondary target — AFLOW-only |
 | Vib. Free Energy | ❌ | `VIB_FE_300` | AFLOW-only |
@@ -166,8 +169,11 @@ Configuration file: `code_and_config/pls_parameters.json`
 | Property | Dataset | CV R² | CV RMSE | NLR-retained Features | Stability |
 |----------|---------|-------|---------|----------------------|-----------|
 | Θ_D | MP | 0.8241 | 77.68 K | SM, YM, VPA, D | 50/50 (100%) |
-| C_p | AFLOW | 0.9828 | 3.05 J/K·cell | NA, PR, PUGR, VPA, SM | 30/50 (60%) |
+| **C_p/N_A (used in the manuscript)** | AFLOW | 0.7699 | 0.136 k_B/atom | SM, YM, EPA, VPA, D | 40/50 (80%) |
+| C_p per cell (superseded) | AFLOW | 0.9828 | 3.05 k_B/cell | NA, PR, PUGR, VPA, SM | 30/50 (60%) |
 | κ | AFLOW | 0.6920 | 5.60 W/m·K | SM, YM, NA | 45/50 (90%) |
+
+> **Why C_p is analysed per atom.** The first analysis used C_p per unit cell. C_p per cell simply grows with the number of atoms in the cell: NA alone gives R² = 0.97, so its high R² mostly reflects cell size, not the physics of the heat capacity. The target is now C_p/N_A (column `Cp_NA_300` = `Cp_300`/`NA`). Its R² is lower because the cell-size effect is removed, and the retained features (SM, YM, EPA, VPA, D) are the elastic, bonding, volume and density terms that set the phonon frequencies. The per-cell results are kept for reference. Full comparison: [SISSO README](../sisso_symbolic_regression/README.md#specific-heat-old-equation-superseded-and-new-equation).
 
 ---
 
@@ -184,7 +190,15 @@ Configuration file: `code_and_config/pls_parameters.json`
 If you use this code in your research, please cite:
 
 ```bibtex
-@article{
+@article{pathak2026debye,
+  title         = {Explainable Learning of Debye Temperature for Physics-Guided Materials Discovery},
+  author        = {Pathak, Shaswat and Dwivedi, Vardhman and Linda, Albert and Bhowmick, Somnath},
+  journal       = {arXiv preprint arXiv:2612.20764},
+  year          = {2026},
+  eprint        = {2612.20764},
+  archivePrefix = {arXiv},
+  primaryClass  = {cond-mat.mtrl-sci},
+  url           = {https://arxiv.org/abs/2612.20764}
 }
 ```
 
@@ -212,4 +226,4 @@ MIT License — see LICENSE file for details.
 - **[AFLOW Consortium](https://aflow.org)** for high-throughput materials data
 - **[scikit-learn](https://scikit-learn.org/stable/modules/generated/sklearn.cross_decomposition.PLSRegression.html)** team for PLS implementation
 
-**Last Updated**: 29-10-2026
+**Last Updated**: 28-12-2026

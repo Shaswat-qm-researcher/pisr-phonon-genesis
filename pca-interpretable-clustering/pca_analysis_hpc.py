@@ -156,7 +156,7 @@ COLUMN_UNITS: Dict[str, str] = {
     'BM': 'GPa', 'SM': 'GPa', 'YM': 'GPa', 'PUGR': '', 'IPUGR': '',
     'ENPA': 'eV/atom', 'vm': 'm/s', 'vl': 'm/s', 'vs': 'm/s',
     'DT_AGL': 'K', 'DT_A_AGL': 'K', 'DT': 'K',
-    'Cp_300': 'J/(mol·K)', 'Cv_300': 'J/(mol·K)', 'TC_300': 'W/(m·K)',
+    'Cp_300': 'k_B/cell', 'Cp_NA_300': 'k_B/atom', 'Cv_300': 'k_B/cell', 'TC_300': 'W/(m·K)',
     'TEX_300': '1/K', 'VIB_EN_300': 'eV/atom', 'VIB_FE_300': 'eV/atom',
     'gruneisen': '',
 }

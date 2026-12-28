@@ -43,12 +43,12 @@ Physics-Informed-Symbolic-Regression-for-Phonon-Related-Property-Prediction-and-
 
 ## Dataset Summary
 
-| File | Source | Compounds | Properties |
+| File | Source | Compounds | Columns |
 |------|--------|-----------|------------|
-| `AFLOW_cleaned_dataset.csv` | AFLOW | 5,077 | 28 |
-| `AFLOW_only_dataset.csv` | AFLOW | 4,206 | 28 |
-| `MP_cleaned_dataset.csv` | Materials Project | 6,432 | 24 |
-| `MP_cleaned_dataset_stable.csv` | Materials Project | 6,276 | 24 |
+| `AFLOW_cleaned_dataset.csv` | AFLOW | 5,077 | 33 |
+| `AFLOW_only_dataset.csv` | AFLOW | 4,206 | 32 |
+| `MP_cleaned_dataset.csv` | Materials Project | 6,432 | 31 |
+| `MP_cleaned_dataset_stable.csv` | Materials Project | 6,276 | 25 |
 | `common_compounds.csv` | Both | 871 | 10 (ID + metadata) |
 
 **Total unique compounds: 10,412** (9,315 database-exclusive + 1,097 shared)
@@ -137,4 +137,4 @@ requests
 Downloads MP Phonon DB v1.1 (Zenodo record 20196565). Supports parallel downloads, mid-tar resume, and SLURM/PBS batch jobs. The full dataset is >100 GB; run on a login/transfer node or a compute node with outbound internet access.
 
 ---
-**Last Updated**: 28-10-2026
+**Last Updated**: 28-12-2026

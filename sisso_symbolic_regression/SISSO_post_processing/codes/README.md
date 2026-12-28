@@ -51,7 +51,8 @@ One sheet per property. Each sheet must contain a formula/ID column, the target 
 | Sheet name | Target column | Descriptor columns | DT source (MP only) |
 |---|---|---|---|
 | `Debye_temperature` | `DT` | `SM`, `YM`, `D`, `VPA` | Mixed: phonopy (1,394) + elastic (4,882) |
-| `Cp (300 K)` | `Cp_300` | `NA`, `PR`, `PUGR`, `SM`, `VPA` | — |
+| `Cp_NA (300 K)` ★ | `Cp_300` (per cell), `Cp_NA_300` (per atom) | `NA`, `SM`, `YM`, `D`, `VPA` | — |
+| `Cp (300 K)` (superseded) | `Cp_300` | `NA`, `PR`, `PUGR`, `SM`, `VPA` | — |
 | `thermal_conductivity (300 K)` | `TC_300` | `SM`, `YM`, `NA`, `NE`, `D` | — |
 
 > The `Debye_temperature` sheet corresponds to the **manuscript run** (`Debye_temperature_phonopy` SISSO input folder), which uses a mixed Debye temperature dataset combining PDOS phonon calculations and elastic-constant-derived values from the Materials Project.
@@ -101,7 +102,11 @@ c0 + c1*((SM+YM)/VPA**(1/3)/((YM*D)**0.5))
 c0 + c1*((SM+YM)/VPA**(1/3)/((YM*D)**0.5))
 # c0 = -0.762,  c1 = 150.081
 
-# C_p — AFLOW:
+# C_p — AFLOW, new equation (MANUSCRIPT, Eq. 12):
+NA*(c0 + c1*(1/VPA)**(1/3)*(1/D)**(1/2)*(SM+YM)/SM**(1/3))
+# c0 = 3.311318336,  c1 = -0.05737438281   (remove the leading NA* for C_p per atom)
+
+# C_p — AFLOW, old equation (superseded):
 c0 + c1*(NA*PR*exp(PUGR)*VPA**(1/6))
 # c0 = 0.143,   c1 = 3.761
 
@@ -176,10 +181,13 @@ Publication-ready scatter plot (600 DPI) showing:
 |---|---|---|---|---|---|---|---|
 | Θ_D ★ | MP (phonopy + elastic) | 6,276 | 0.9825 | 23.12 K | 10.04 K | 97.20 K (Al₂O₃) | 95.0% |
 | Θ_D | AFLOW | 5,077 | 0.9938 | 14.00 K | 10.21 K | 49.86 K (Eu₂F₈Mg₂) | 95.1% |
-| C_p | AFLOW | 5,077 | 0.9902 | 2.37 J/K·cell | 1.10 J/K·cell | 36.70 J/K·cell (Li₄₀Pb₁₂) | 95.1% |
+| C_p, new equation ★ | AFLOW | 5,077 | 0.9982 | 1.02 k_B/cell | 0.45 k_B/cell | 24.55 k_B/cell (O₈Pa₄) | 95.1% |
+| C_p, old equation (superseded) | AFLOW | 5,077 | 0.9902 | 2.37 k_B/cell | 1.10 k_B/cell | 36.70 k_B/cell (Li₄₀Pb₁₂) | 95.1% |
 | κ | AFLOW | 5,077 | 0.9456 | 2.36 W/m·K | 1.27 W/m·K | 41.35 W/m·K (N₄) | 95.1% |
 
 ★ = manuscript result
+
+> The old C_p equation was fitted per unit cell and is superseded. See [why](../../README.md#specific-heat-old-equation-superseded-and-new-equation).
 
 ---
 

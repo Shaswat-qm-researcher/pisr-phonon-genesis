@@ -250,8 +250,19 @@ pip install -r requirements.txt
 ## Citation
 
 If you use this code or dataset in your work, please cite:
+```bibtex
+@article{pathak2026debye,
+  title         = {Explainable Learning of Debye Temperature for Physics-Guided Materials Discovery},
+  author        = {Pathak, Shaswat and Dwivedi, Vardhman and Linda, Albert and Bhowmick, Somnath},
+  journal       = {arXiv preprint arXiv:2612.20764},
+  year          = {2026},
+  eprint        = {2612.20764},
+  archivePrefix = {arXiv},
+  primaryClass  = {cond-mat.mtrl-sci},
+  url           = {https://arxiv.org/abs/2612.20764}
+}
+```
 
-> 
 ---
 **Data sourced from:**
 - [Materials Project](https://materialsproject.org/) 
@@ -259,4 +270,4 @@ If you use this code or dataset in your work, please cite:
 - **[Materials Project Atomate2 & Pheasy workflow](https://doi.org/10.26434/chemrxiv.15004632/v1)** — H. Sahasrabuddhe *et al.*, ChemRxiv, 0611 (2026).
 - [AFLOW](http://aflow.org/) — S. Curtarolo *et al.*, Computational Materials Science 58, 218 (2012).
 ---
-**Last Updated**: 28-10-2026
+**Last Updated**: 28-12-2026

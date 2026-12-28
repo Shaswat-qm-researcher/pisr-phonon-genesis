@@ -10,8 +10,10 @@ This folder contains all output files from PLS regression feature selection anal
 results/
 │
 ├── excel_data_files/
-│   ├── Cp_300K_AFLOW_results.xlsx
+│   ├── Cp_NA_300K_AFLOW_results.xlsx           # C_p/N_A — used in the manuscript
+│   ├── Cp_300K_AFLOW_results.xlsx              # C_p per cell — superseded
 │   ├── Debye_temperature_MP_results.xlsx
+│   ├── Debye_temperature_phonon_derived_MP_results.xlsx   # Phonon-derived Θ_D only (Fig. S2)
 │   └── thermal_conductivity_300K_AFLOW_results.xlsx
 │
 └── figures/
@@ -21,7 +23,9 @@ results/
     │   ├── Debye_temperature_MP_3_feature_contributions.pdf
     │   ├── Debye_temperature_MP_4_nlr_relative_gain.pdf
     │   └── Debye_temperature_MP_5_foldwise_selection_frequency.pdf
-    ├── Specific_heat_at_constant_pressure/
+    ├── Debye_temperature_phonon_derived/       # Phonon-derived Θ_D only, 1,396 entries (Fig. S2)
+    ├── Specific_heat_Cp_NA/                    # C_p/N_A — used in the manuscript
+    ├── Specific_heat_at_constant_pressure/     # C_p per cell — superseded
     └── Thermal_conductivity/
 ```
 
@@ -32,8 +36,19 @@ results/
 | Property | File | Dataset | CV R² | CV RMSE | PLS-screened | NLR-retained | Stability (50 runs) |
 |----------|------|---------|-------|---------|--------------|--------------|---------------------|
 | Θ_D | `Debye_temperature_MP_results.xlsx` | MP | 0.8241 | 77.68 K | 14 | 4 (SM, YM, VPA, D) | 50/50 (100%) |
-| C_p | `Cp_300K_AFLOW_results.xlsx` | AFLOW | 0.9828 | 3.05 J/K·cell | 15 | 5 (NA, PR, PUGR, VPA, SM) | 30/50 (60%) |
+| **C_p/N_A** | `Cp_NA_300K_AFLOW_results.xlsx` | AFLOW | 0.7699 | 0.136 k_B/atom | 13 | 5 (SM, YM, EPA, VPA, D) | 40/50 (80%) |
+| C_p per cell (superseded) | `Cp_300K_AFLOW_results.xlsx` | AFLOW | 0.9828 | 3.05 k_B/cell | 15 | 5 (NA, PR, PUGR, VPA, SM) | 30/50 (60%) |
 | κ | `thermal_conductivity_300K_AFLOW_results.xlsx` | AFLOW | 0.6920 | 5.60 W/m·K | 13 | 3 (SM, YM, NA) | 45/50 (90%) |
+
+> The per-cell C_p result is superseded. NA alone gives R² = 0.97 for C_p per cell, so that analysis mainly recovers cell size. The two R² values are for different targets and should not be compared directly. See the [SISSO README](../../sisso_symbolic_regression/README.md#specific-heat-old-equation-superseded-and-new-equation).
+
+### Phonon-derived Θ_D (Fig. S2)
+
+PLS analysis of the 1,396 Materials Project entries with phonon-derived Debye temperatures, with the same settings as the full dataset.
+
+- Input: [`MP_phonon_derived_dataset.csv`](../data/MP_phonon_derived_dataset.csv)
+- Report: [`Debye_temperature_phonon_derived_MP_results.xlsx`](./excel_data_files/Debye_temperature_phonon_derived_MP_results.xlsx)
+- Plots and published figure: [`figuers/Debye_temperature_phonon_derived/`](./figuers/Debye_temperature_phonon_derived/)
 
 ---
 
@@ -182,16 +197,16 @@ One row per fold-repeat run, recording the complete selection outcome for that t
 
 Aggregate stability statistics across all fold-wise runs.
 
-| Quantity | Θ_D (MP) | C_p (AFLOW) | κ (AFLOW) |
-|----------|-----------|-------------|-----------|
-| Total fold-wise runs | 50 | 50 | 50 |
-| Full-data NLR-retained set | SM, YM, VPA, D | NA, PR, PUGR, VPA, SM | SM, YM, NA |
-| Runs retaining exactly that set | 50 | 30 | 45 |
-| Exact-match fraction | 1.00 (100%) | 0.60 (60%) | 0.90 (90%) |
-| Held-out R² — mean | 0.8678 | 0.9834 | 0.7011 |
-| Held-out R² — std | 0.0137 | 0.0033 | 0.0308 |
-| Held-out R² — min | 0.8407 | 0.9757 | 0.6494 |
-| Held-out R² — max | 0.9061 | 0.9902 | 0.7756 |
+| Quantity | Θ_D (MP) | C_p/N_A (AFLOW) | C_p per cell (AFLOW, superseded) | κ (AFLOW) |
+|----------|-----------|-----------------|----------------------------------|-----------|
+| Total fold-wise runs | 50 | 50 | 50 | 50 |
+| Full-data NLR-retained set | SM, YM, VPA, D | SM, YM, EPA, VPA, D | NA, PR, PUGR, VPA, SM | SM, YM, NA |
+| Runs retaining exactly that set | 50 | 40 | 30 | 45 |
+| Exact-match fraction | 1.00 (100%) | 0.80 (80%) | 0.60 (60%) | 0.90 (90%) |
+| Held-out R² — mean | 0.8678 | 0.7762 | 0.9834 | 0.7011 |
+| Held-out R² — std | 0.0137 | 0.0286 | 0.0033 | 0.0308 |
+| Held-out R² — min | 0.8407 | 0.7215 | 0.9757 | 0.6494 |
+| Held-out R² — max | 0.9061 | 0.8282 | 0.9902 | 0.7756 |
 
 ---
 
@@ -319,6 +334,6 @@ jupyter notebook ../code_and_config/PLS_analysis.ipynb
 ## Notes
 
 1. **Reproducibility**: Minor variations (<0.001 in R²) may occur due to random state in cross-validation. The fold-wise stability fraction can vary slightly across runs.
-2. **Units**: All RMSE values are in the original physical units of the target property (K for Θ_D, J/K·cell for C_p, W/m·K for κ).
+2. **Units**: All RMSE values are in the original physical units of the target property (K for Θ_D, k_B/atom for C_p/N_A, k_B/cell for C_p per cell, W/m·K for κ).
 3. **LaTeX Symbols**: Feature names in figures use LaTeX formatting as defined in `symbol_conversion.txt`. See `pls_parameters.json` for the full symbol mapping.
 4. **NLR retention**: A feature is retained if its relative gain ≥ 0.05 AND its absolute ΔR² ≥ 0.001. Both criteria must be satisfied.

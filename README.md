@@ -108,7 +108,8 @@ Real materials do not behave uniformly across property space. CRA partitions the
 │
 ├── 📁 supporting_information/             # Supporting Excel files and figure for research paper
 │   └── 📄 Experimental_Data_Figure_4.xlsx         ← Experimental data source and values
-│   └── 📄 New_Material_Properties_Table_2.xlsx    ← Newly discovered material's properties
+│   └── 📄 New_Material_Properties_Table_2.xlsx    ← Predicted compounds' properties
+│   └── 📄 Thermal_Conductivity_SISSO_vs_Experiment_Table_S7.xlsx  ← κ: SISSO vs experiment
 │   └── 🖼️ Interactive_PCA_Scatter_Figure_6c.html  ← Interactive PCA plot
 │
 ├── 📄 LICENSE
@@ -149,8 +150,10 @@ Interpretable Scaling Relations + Materials Design Rules
 | Property | Symbol | Unit | Source |
 |---|---|---|---|
 | Debye Temperature | $\Theta_D$ | K | Materials Project, AFLOW |
-| Specific Heat (const. pressure) | $C_p$ | J/(cell·kb) | AFLOW AGL |
+| Specific Heat (const. pressure) | $C_p$ | k_B/cell (fitted per atom, $C_p/N_A$) | AFLOW AGL |
 | Lattice Thermal Conductivity | $\kappa$ | W/(m·K) | AFLOW AGL |
+
+> **Specific heat.** $C_p$ per unit cell scales almost entirely with the number of atoms in the cell, so the manuscript equation is fitted to $C_p/N_A$. It supersedes the earlier per-cell equation; see [old and new equations](sisso_symbolic_regression/README.md#specific-heat-old-equation-superseded-and-new-equation).
 
 The symbolic descriptors discovered for $\Theta_D$ are validated against DFT-computed values and assessed for transferability to $C_p$ and $\kappa$, demonstrating that the framework learns physically general latent structure rather than property-specific correlations.
 
@@ -214,13 +217,21 @@ This project is licensed under the MIT License — see [`LICENSE`](LICENSE) for 
 
 ## Citation
 
-If you use **pisr-phonon-genesis** in your research, please cite this repository as:
+If you use **pisr-phonon-genesis** in your research, please cite:
 
 ```bibtex
-@article{
+@article{pathak2026debye,
+  title         = {Explainable Learning of Debye Temperature for Physics-Guided Materials Discovery},
+  author        = {Pathak, Shaswat and Dwivedi, Vardhman and Linda, Albert and Bhowmick, Somnath},
+  journal       = {arXiv preprint arXiv:2612.20764},
+  year          = {2026},
+  eprint        = {2612.20764},
+  archivePrefix = {arXiv},
+  primaryClass  = {cond-mat.mtrl-sci},
+  url           = {https://arxiv.org/abs/2612.20764}
 }
 ```
 If you use data from the **Materials Project** or **AFLOW**, please also cite the corresponding references.
 
 ---
-**Last Updated**: 29-10-2026
+**Last Updated**: 28-12-2026

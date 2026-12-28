@@ -41,7 +41,7 @@ jupyter lab PLS_analysis.ipynb
 - **Directory path**: Folder containing the input CSV/Excel file
 - **File selection**: Choose from auto-detected supported files (`.csv`, `.xls`, `.xlsx`)
 - **Input columns**: Features for PLS (comma-separated, copy-paste from displayed list)
-- **Output column**: Target property (e.g. `DT`, `Cp_300`, `TC_300`)
+- **Output column**: Target property (e.g. `DT`, `Cp_NA_300`, `TC_300`)
 - **Symbol file**: Whether to load `symbol_conversion.txt` for LaTeX axis labels
 - **PLS parameters**: `loading_threshold`, `incremental_r2_threshold`, `n_components`, CV tuning toggle
 - **NLR parameters**: `nlr_relative_gain_threshold`, `nlr_delta_r2_floor`

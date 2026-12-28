@@ -306,7 +306,15 @@ where ΔD is the descriptor range within the regime and G is its global range. T
 If you use this code or dataset in your work, please cite the main repository:
 
 ```bibtex
-@article{
+@article{pathak2026debye,
+  title         = {Explainable Learning of Debye Temperature for Physics-Guided Materials Discovery},
+  author        = {Pathak, Shaswat and Dwivedi, Vardhman and Linda, Albert and Bhowmick, Somnath},
+  journal       = {arXiv preprint arXiv:2612.20764},
+  year          = {2026},
+  eprint        = {2612.20764},
+  archivePrefix = {arXiv},
+  primaryClass  = {cond-mat.mtrl-sci},
+  url           = {https://arxiv.org/abs/2612.20764}
 }
 ```
 
@@ -316,4 +324,4 @@ Data sourced from:
 
 
 ---
-**Last Updated**: 28-10-2026
+**Last Updated**: 28-12-2026
