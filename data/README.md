@@ -51,7 +51,8 @@ Physics-Informed-Symbolic-Regression-for-Phonon-Related-Property-Prediction-and-
 | `MP_cleaned_dataset_stable.csv` | Materials Project | 6,276 | 25 |
 | `common_compounds.csv` | Both | 871 | 10 (ID + metadata) |
 
-**Total unique compounds: 10,412** (9,315 database-exclusive + 1,097 shared)
+**Total materials: 11,509** (6,432 MP + 5,077 AFLOW)  
+**Total unique compounds: 10,644** (9,779 database-exclusive + 865 shared)
 
 ---
 

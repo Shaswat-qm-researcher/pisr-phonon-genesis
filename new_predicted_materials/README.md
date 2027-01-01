@@ -41,13 +41,16 @@ NEW_PREDICTED_MATERIALS/
 
 ### [`ab_initio_calculations_results/`](./ab_initio_calculations_results/README.md)
 
- DFT input/output files for the 23 predicted compounds and the 2 additional compounds. One subfolder per structure (BeB₁₂N₂ has two), each containing three calculation modules.
+ DFT input/output files for the 23 predicted compounds and the 2 additional compounds. One subfolder per structure (BeB₁₂N₂ has two), each containing the calculation modules below.
 
 | Module | Contents |
 |---|---|
 | `oqmd_structures/` | Original POSCAR and INCAR from OQMD |
 | `DFT_elastic_data/` | VASP inputs and output for elastic constant calculation |
 | `phonopy_calculations/` or `DFPT_Phonopy_calculations/` | Force constants, k-path, DOS, thermal properties, and post-processing figures |
+| `quasi_harmonic_data/` | Grüneisen parameter, thermal expansion and C_p vs T (dynamically stable compounds) |
+| `electronic_band_structure/` | Electronic bands and DOS (10 compounds) |
+| `thermal_conductivity_phono3py/` | Lattice thermal conductivity (TiBeC, Cr₂₃C₆, Be₁₇V₂, Mn₈CN₃) |
 
 > **Note:** All compounds use the finite-displacement Phonopy method except `BeB12N2 (Triclinic)`, which uses DFPT due to its low P1 symmetry.
 

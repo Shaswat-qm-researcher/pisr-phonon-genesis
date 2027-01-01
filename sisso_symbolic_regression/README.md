@@ -25,14 +25,16 @@ This repository contains:
 
 | Property | Symbol | Column | Dataset | Samples | Folder | In manuscript |
 |---|---|---|---|---|---|---|
-| Debye Temperature (phonopy + elastic) | $\Theta_D$ | `DT` | MP | 6,275 | `Debye_temperature_phonopy` | ✅ Yes |
-| Debye Temperature (elastic only) | $\Theta_D$ | `DT` | MP | 6,275 | `Debye_temperature` | Reference run |
+| Debye Temperature (phonopy + elastic) | $\Theta_D$ | `DT` | MP | 6,275 | `Debye_temperature_phonopy` | Comparison run |
+| Debye Temperature (elastic only) | $\Theta_D$ | `DT` | MP | 6,275 | `Debye_temperature` | ✅ Yes (Eq. 5) |
 | Specific Heat per atom (const. pressure, 300 K) | $C_p/N_A$ | `Cp_NA_300` | AFLOW | 5,077 | `Specific_heat_Cp_NA` | ✅ Yes |
 | Specific Heat per cell (const. pressure, 300 K) | $C_p$ | `Cp_300` | AFLOW | 5,077 | `Specific_heat_at_constant_pressure` | ❌ Superseded |
 | Lattice Thermal Conductivity (300 K) | $\kappa$ | `TC_300` | AFLOW | 5,077 | `Thermal_conductivity` | ✅ Yes |
 
-> **Important — two Θ_D runs for MP:**  
-> `Debye_temperature_phonopy` is the **primary manuscript run**. Its training data (`train.dat`) uses a mixed Debye temperature dataset: 4,882 compounds from elastic (`sound_velocity_elastic`) and 1,394 from harmonic phonon calculations (`PDOS_phonopy`), and uses `material_id` (mp-xxxx) as the sample identifier. `Debye_temperature` is a reference run that used elastic-derived DT only and chemical formulae as sample identifiers. All post-processing results and classifier outputs for the MP Θ_D dataset correspond to the `Debye_temperature_phonopy` run.
+> **Two Θ_D runs for MP:**  
+> `Debye_temperature` is the **manuscript run** (Eq. 5). It is fitted to elastic-derived Debye temperatures and uses chemical formulae as sample identifiers. `Debye_temperature_phonopy` is a comparison run with mixed labels: 4,882 compounds from elastic (`sound_velocity_elastic`) and 1,394 from harmonic phonon calculations (`PDOS_phonopy`), with `material_id` (mp-xxxx) as the sample identifier. Both runs select the same descriptor. Post-processing and classifier results for MP evaluate Eq. 5 on the mixed dataset.
+>
+> **Fitted constants:** Eq. 5 in the manuscript has c₁ = 150.054 and c₀ = −0.691; the run provided here (6,275 samples) gives 150.081 and −0.762. The descriptor is the same, and the two equations differ by less than 0.25 K for every compound in the MP dataset.
 
 ---
 
@@ -74,10 +76,10 @@ sisso_symbolic_regression/
 │
 ├── SISSO_model_config/
 │   ├── config and data - SISSO INPUT/
-│   │   ├── Debye_temperature_phonopy/         ★ MANUSCRIPT — MP, mixed DT source
+│   │   ├── Debye_temperature_phonopy/         # Comparison run — MP, mixed DT source
 │   │   │   ├── SISSO.in    # 6,275 samples, 4 features: SM, YM, D, VPA
 │   │   │   └── train.dat   # material_id | DT | SM | YM | D | VPA
-│   │   ├── Debye_temperature/                 # Reference run — elastic DT only
+│   │   ├── Debye_temperature/                 ★ MANUSCRIPT — Eq. 5, elastic DT
 │   │   │   ├── SISSO.in    # 6,275 samples, 4 features: SM, YM, VPA, D
 │   │   │   └── train.dat   # formula | DT | SM | YM | VPA | D
 │   │   ├── Specific_heat_Cp_NA/               ★ MANUSCRIPT — C_p/N_A
@@ -91,7 +93,7 @@ sisso_symbolic_regression/
 │   │       └── train.dat   # formula | TC_300 | SM | YM | NA | NE | D
 │   │
 │   └── model and equation - SISSO OUTPUT/
-│       ├── Debye_temperature_phonopy/         ★ MANUSCRIPT
+│       ├── Debye_temperature_phonopy/         # Comparison run
 │       │   ├── SISSO.out                      # Best eq., RMSE = 22.44 K, MaxAE = 100.77 K
 │       │   ├── SIS_subspaces/
 │       │   │   ├── Uspace.expressions         # Top 200 SIS features (to be added)
@@ -101,8 +103,8 @@ sisso_symbolic_regression/
 │       │       ├── top0100_D001_coeff         # Coefficients for top 100 models (to be added)
 │       │       └── data_top1/
 │       │           └── desc_D001.dat          # Descriptor values, best model (to be added)
-│       ├── Debye_temperature/                 # Reference run
-│       │   ├── SISSO.out
+│       ├── Debye_temperature/                 ★ MANUSCRIPT — Eq. 5
+│       │   ├── SISSO.out                      # Best eq., RMSE = 1.72 K, MaxAE = 23.19 K
 │       │   ├── SIS_subspaces/
 │       │   └── Models/
 │       ├── Specific_heat_Cp_NA/               ★ MANUSCRIPT — C_p/N_A
@@ -126,7 +128,7 @@ sisso_symbolic_regression/
 │   │   ├── requirements.txt
 │   │   └── README.md
 │   └── results/
-│       ├── Debye_temp_MP/                    # From Debye_temperature_phonopy run
+│       ├── Debye_temp_MP/                    # Eq. 5 on the mixed MP dataset
 │       │   ├── Debye_temp_MP_prediction.pdf
 │       │   └── Debye_temp_MP_results.xlsx
 │       ├── Debye_temp_AFLOW/
@@ -168,14 +170,13 @@ sisso_symbolic_regression/
 
 | Property | Folder | Descriptor | c₁ | c₀ | RMSE† | MaxAE† |
 |---|---|---|---|---|---|---|
-| Θ_D (MP, phonopy+elastic) ★ | `Debye_temperature_phonopy` | `((SM+YM)/cbrt(VPA))/sqrt(YM×D)` | 149.743 | −6.478 | 22.44 | 100.77 |
-| Θ_D (MP, elastic only) | `Debye_temperature` | `((SM+YM)/cbrt(VPA))/sqrt(YM×D)` | 150.081 | −0.762 | 1.72‡ | 23.19‡ |
+| Θ_D (MP, phonopy+elastic) | `Debye_temperature_phonopy` | `((SM+YM)/cbrt(VPA))/sqrt(YM×D)` | 149.743 | −6.478 | 22.44 | 100.77 |
+| Θ_D (MP, elastic only) ★ | `Debye_temperature` | `((SM+YM)/cbrt(VPA))/sqrt(YM×D)` | 150.081 | −0.762 | 1.72 | 23.19 |
 | C_p/N_A (AFLOW) ★ | `Specific_heat_Cp_NA` | `((SM+YM)/sqrt(D))/cbrt(SM×VPA)` | −0.05737 | 3.3113 | 0.104 | 2.05 |
 | C_p per cell (AFLOW) — superseded | `Specific_heat_at_constant_pressure` | `(NA×PR×exp(PUGR))×cbrt(sqrt(VPA))` | 3.761 | 0.143 | 2.37 | 36.67 |
 | κ (AFLOW) | `Thermal_conductivity` | `cbrt(SM×NA)/((NA/SM)×sqrt(D))` | 0.279 | −0.344 | 2.36 | 41.31 |
 
-> †RMSE and MaxAE as printed in `SISSO.out`, in the units of the fitted target: K for Θ_D (phonopy), k_B/atom for C_p/N_A, k_B/cell for C_p per cell, W/m·K for κ.  
-> ‡Standardised units — see post-processing results below for original-unit metrics.
+> †RMSE and MaxAE as printed in `SISSO.out`, in the units of the fitted target: K for Θ_D, k_B/atom for C_p/N_A, k_B/cell for C_p per cell, W/m·K for κ.
 
 ### Post-Processing Results (original units, with conformal prediction)
 
@@ -242,7 +243,7 @@ conda activate sisso_classifier
 ```bash
 # Navigate to the target property input directory
 # For the manuscript MP Θ_D run:
-cd "SISSO_model_config/config and data - SISSO INPUT/Debye_temperature_phonopy"
+cd "SISSO_model_config/config and data - SISSO INPUT/Debye_temperature"
 
 # Copy or symlink the SISSO executable
 cp /path/to/SISSO/SISSO .
@@ -305,8 +306,8 @@ Space-separated, no header line, no missing values. First column: sample identif
 
 | Property | Folder | Sample ID | Features (`nsf`) | Feature columns |
 |---|---|---|---|---|
-| Θ_D — MP ★ | `Debye_temperature_phonopy` | `material_id` (mp-xxxx) | 4 | `SM`, `YM`, `D`, `VPA` |
-| Θ_D — MP (ref.) | `Debye_temperature` | formula | 4 | `SM`, `YM`, `VPA`, `D` |
+| Θ_D — MP (comparison) | `Debye_temperature_phonopy` | `material_id` (mp-xxxx) | 4 | `SM`, `YM`, `D`, `VPA` |
+| Θ_D — MP ★ | `Debye_temperature` | formula | 4 | `SM`, `YM`, `VPA`, `D` |
 | C_p/N_A — AFLOW ★ | `Specific_heat_Cp_NA` | formula | 5 | `SM`, `YM`, `EPA`, `D`, `VPA` |
 | C_p per cell — AFLOW (superseded) | `Specific_heat_at_constant_pressure` | formula | 5 | `NA`, `PR`, `PUGR`, `SM`, `VPA` |
 | κ — AFLOW | `Thermal_conductivity` | formula | 5 | `SM`, `YM`, `NA`, `NE`, `D` |
@@ -319,7 +320,7 @@ One sheet per property. Must contain a formula/ID column, the target property co
 
 | Sheet name | Target | Descriptor columns | DT source |
 |---|---|---|---|
-| `Debye_temperature` | `DT` | `SM`, `YM`, `D`, `VPA` | Mixed (phonopy + elastic) |
+| `Debye_temperature_MP` | `DT` | `SM`, `YM`, `D`, `VPA` | Mixed (phonopy + elastic) |
 | `Cp_NA (300 K)` ★ | `Cp_300` (per cell), `Cp_NA_300` (per atom) | `NA`, `SM`, `YM`, `D`, `VPA` | — |
 | `Cp (300 K)` (superseded) | `Cp_300` | `NA`, `PR`, `PUGR`, `SM`, `VPA` | — |
 | `thermal_conductivity (300 K)` | `TC_300` | `SM`, `YM`, `NA`, `NE`, `D` | — |
@@ -327,13 +328,9 @@ One sheet per property. Must contain a formula/ID column, the target property co
 ### Equation syntax (post-processing notebook)
 
 ```python
-# Θ_D — MP (phonopy + elastic):
+# Θ_D — MP and AFLOW (MANUSCRIPT, Eq. 5):
 c0 + c1*((SM+YM)/VPA**(1/3)/((YM*D)**0.5))
-# c0 = -6.478,  c1 = 149.743
-
-# Θ_D — AFLOW:
-c0 + c1*((SM+YM)/VPA**(1/3)/((YM*D)**0.5))
-# c0 = -0.762,  c1 = 150.081
+# c0 = -0.691,  c1 = 150.054
 
 # C_p — AFLOW, new equation (MANUSCRIPT, Eq. 12):
 NA*(c0 + c1*(1/VPA)**(1/3)*(1/D)**(1/2)*(SM+YM)/SM**(1/3))

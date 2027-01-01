@@ -1,0 +1,26 @@
+# === SCF: produce CHGCAR + WAVECAR on a uniform mesh ===
+ISTART   = 0
+ICHARG   = 2
+LREAL    = .FALSE.
+PREC     = Accurate
+ENCUT    = 550
+ADDGRID  = .TRUE.
+
+NELM     = 200
+NELMIN   = 4
+EDIFF    = 1E-06
+IALGO    = 38
+
+IBRION   = -1
+NSW      = 0
+
+ISMEAR   = 1
+SIGMA    = 0.10
+LORBIT   = 11
+
+LCHARG   = .TRUE.
+LWAVE    = .TRUE.
+
+KSPACING = 0.20
+
+NCORE    = 10

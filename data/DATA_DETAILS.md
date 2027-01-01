@@ -281,12 +281,12 @@ Detailed documentation for all files in the `data/` folder.
 | `MP_formula` | Formula from MP |
 | `MP_sg` | Space group number from MP |
 | `MP_species` | Element list from MP |
-| `MP_NA` | Number of atoms (MP) |
+| `MP_NA` | Number of atoms in the unit cell (MP) |
 | `AFLOW_id` | AFLOW unique ID |
 | `AFLOW_formula` | Formula from AFLOW |
 | `AFLOW_sg` | Space group number from AFLOW |
 | `AFLOW_species` | Element list from AFLOW |
-| `AFLOW_NA` | Number of atoms (AFLOW) |
+| `AFLOW_NA` | Number of atoms (AFLOW), same as `NA` in the AFLOW datasets |
 
 ---
 
@@ -302,5 +302,5 @@ Detailed documentation for all files in the `data/` folder.
 
 | File | Description |
 |------|-------------|
-| `data_comparison.pdf` | Horizontal bar chart comparing compound counts: MP Total, MP Only, AFLOW Total, AFLOW Only, Shared, Total Unique |
+| `data_comparison.pdf` | Horizontal bar chart comparing compound counts: Total Materials, MP Total, MP Only, AFLOW Total, AFLOW Only, Shared, Total Unique |
 | `venn_diagram.pdf` | Venn diagram showing overlap between Material project and AFLOW |

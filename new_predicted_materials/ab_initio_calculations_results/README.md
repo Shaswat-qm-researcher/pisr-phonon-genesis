@@ -2,10 +2,11 @@
 
 [← Main README](../README.md) · [python\_postprocessing\_codes →](../python_postporcessing_codes/README.md)
 
-First-principles calculation files for the 23 predicted compounds (24 folders, because BeB₁₂N₂ has a trigonal and a triclinic structure) and 2 additional compounds from the arXiv version of the paper, Si₃N₄ and Cr₂N. Each compound folder follows a consistent three-module layout: 
+First-principles calculation files for the 23 predicted compounds (24 folders, because BeB₁₂N₂ has a trigonal and a triclinic structure) and 2 additional compounds from the arXiv version of the paper, Si₃N₄ and Cr₂N. Each compound folder contains: 
 - OQMD source structures 
 - DFT elastic data 
-- Phonopy/DFPT phonon calculations.
+- Phonopy/DFPT phonon calculations
+- Quasi-harmonic, electronic band structure and lattice thermal conductivity data, where calculated.
 
 ---
 
@@ -63,7 +64,7 @@ ab_initio_calculations_results/
 
 ## 2. Compound Folders
 
-Each compound folder contains up to three subfolders:
+Each compound folder contains up to six subfolders:
 
 | Subfolder | Present in | Description |
 |---|---|---|
@@ -71,6 +72,9 @@ Each compound folder contains up to three subfolders:
 | `DFT_elastic_data/` | All compounds | VASP inputs/output for elastic constant calculation |
 | `phonopy_calculations/` | All folders except BeB₁₂N₂ (Triclinic) | Phonopy finite-displacement phonon workflow |
 | `DFPT_Phonopy_calculations/` | BeB₁₂N₂ (Triclinic) only | DFPT-based phonon workflow |
+| `quasi_harmonic_data/` | All dynamically stable compounds | Grüneisen parameter, thermal expansion, C_v and C_p vs T (`.dat`), and values at selected temperatures with the strained-cell volumes (`.json`) |
+| `electronic_band_structure/` | TiBeC, Cr23C6, Be17V2, Cr2N, LiBeB, Mn8CN3, V8CN3, BeV3N, Li4C3, Li4BeN2 | VASP inputs and outputs for the self-consistent (`scf/`), band (`band/`) and DOS (`dos/`) runs, and the band/DOS plot |
+| `thermal_conductivity_phono3py/` | TiBeC, Cr23C6, Be17V2, Mn8CN3 | Phono3py lattice thermal conductivity (`kappa-m*.hdf5`); force constants (`fc2.hdf5`, `fc3.hdf5`) and Phono3py settings for TiBeC and Mn8CN3 |
 
 ---
 
@@ -131,7 +135,7 @@ BeB12N2 (Triclinic)/
     ├── 📁 Step1_DFPT_input/
     │   ├── 📄 POSCAR              — primitive cell
     │   ├── 📄 POSCAR_supercell    — supercell for DFPT
-    │   ├── 📄 INCAR               — VASP DFPT settings (LEPSILON, IBRION=8)
+    │   ├── 📄 INCAR               — VASP DFPT settings (LEPSILON, IBRION=7, ISYM=0)
     │   └── 📄 SYMMETRY
     │
     ├── 📁 Step2_DFPT_output/
@@ -163,5 +167,7 @@ BeB12N2 (Triclinic)/
 | [`projected_dos.dat`](.) | `Step2_*/` | Atom-projected phonon DOS. Column layout: frequency (THz), then one column per atom following POSCAR atom order. |
 | [`KPATH.phonopy`](.) | `Step2_*/` | Defines the Brillouin zone path. Contains `DIM`, `NPOINTS`, `BAND` (fractional coordinates), and `BAND_LABELS`. |
 | [`elastic_vasp_output`](.) | `DFT_elastic_data/` | Raw VASP output containing the full C\_ij elastic tensor in GPa. |
+| [`gruneisen_<Formula>.dat`](.) | `quasi_harmonic_data/` | Columns: T, C\_v, Grüneisen parameter, volumetric thermal expansion, C\_p − C\_v, C\_p (`Cp_firstorder`, used in Table 2), and volume-shifted quantities. The header gives B\_T and V₀. |
+| [`kappa-m*.hdf5`](.) | `thermal_conductivity_phono3py/` | Conductivity tensor (`kappa`, W/m·K) and phonon linewidths (`gamma`) at all temperatures; `mode_kappa_300K` and `heat_capacity_300K` are mode-resolved values at 300 K. |
 | [`DYNMAT`](.) | `Step2_DFPT_output/` | DFPT-only. Dynamical matrix written by VASP; converted to `FORCE_CONSTANTS` by Phonopy. |
 | [`psudo_potentials_details.csv`](./psudo_potentials_details.csv) | Root of this folder | PAW pseudopotential version for every element used across all compounds. |

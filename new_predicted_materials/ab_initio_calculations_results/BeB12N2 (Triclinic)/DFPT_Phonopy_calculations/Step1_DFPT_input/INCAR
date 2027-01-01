@@ -10,7 +10,7 @@ LCHARG  = .FALSE.        (Write CHGCAR or not)
 IBRION  = 7              # Density Functional Perturbation Theory
 LEPSILON = .TRUE.        # Compute Born charges + dielectric tensor
 NSW     = 1   
-ISYM = -1           # DFPT needs NSW=1 (single "ionic" step that does all perturbations)
+ISYM = 0           # DFPT needs NSW=1 (single "ionic" step that does all perturbations)
 
 # Algorithm
 IALGO   = 38             # Recommended for DFPT (Davidson blocked)

@@ -101,26 +101,27 @@ def make_key(df, cols):
     return pd.Series(list(zip(formula_key, sg_key)), index=df.index)
 
 
-def make_chart(values, labels, graph_files):
-    total_mat = values[0]
-    bar_colors = ['#E63946', '#F4A261', '#2A9D8F', '#457B9D', '#6A4C93', '#F4D35E', '#06D6A0']
+def make_chart(values, labels, graph_files, total_mat):
+    """Percentages are relative to total_mat (total unique materials)."""
+    bar_colors = ['#8D99AE', '#E63946', '#F4A261', '#2A9D8F', '#457B9D', '#6A4C93', '#F4D35E', '#06D6A0']
 
     plt.rcParams.update({'font.family': 'sans-serif',
                          'font.sans-serif': ['Arial', 'DejaVu Sans'],  # fallback for HPC
                          'font.size': 12})
-    fig, ax = plt.subplots(figsize=(9, 5.5))
+    fig, ax = plt.subplots(figsize=(9, 6))
     bars = ax.barh(labels[::-1], values[::-1], color=bar_colors[::-1],
                    edgecolor='black', linewidth=0.9, height=0.62)
 
     for bar, val in zip(bars, values[::-1]):
         pct = val / total_mat * 100 if total_mat else 0
+        text = f'{val:,}' if val > total_mat else f'{val:,}  ({pct:.1f}%)'
         ax.text(bar.get_width() + max(values) * 0.008,
                 bar.get_y() + bar.get_height() / 2,
-                f'{val:,}  ({pct:.1f}%)',
+                text,
                 va='center', ha='left', fontsize=11, fontweight='bold', color='#111111')
 
     ax.set_xlim(0, max(values) * 1.30)
-    ax.set_xlabel('Number of Compounds', fontsize=13, labelpad=6)
+    ax.set_xlabel('Number of Compounds (% of total unique materials)', fontsize=13, labelpad=6)
     ax.set_title('Dataset Comparison: MP vs AFLOW', fontsize=15, fontweight='bold', pad=12)
     fig.patch.set_facecolor('#F8F9FA')
     ax.set_facecolor('#F0F2F5')
@@ -187,19 +188,20 @@ def main():
     matches_df.to_csv(common_csv, index=False)
     aflow_only_df.to_csv(aflow_only_csv, index=False)
 
-    # Counts (unique formula + space group combinations)
+    # Counts (database entries; matches are unique formula + space group pairs)
     num_matches = len(common_keys)
-    mp_total    = len(mp_keys)
-    aflow_total = len(aflow_keys)
+    mp_total    = len(mp_df)
+    aflow_total = len(aflow_df)
     mp_only     = mp_total - num_matches
     aflow_only  = aflow_total - num_matches
     total_sep   = mp_only + aflow_only
     total_mat   = mp_only + aflow_only + num_matches
+    total_all   = mp_total + aflow_total  # shared compounds counted in both databases
 
-    labels = ['Total Unique Materials', 'MP Total', 'MP Only', 'AFLOW Total',
+    labels = ['Total Materials', 'Total Unique Materials', 'MP Total', 'MP Only', 'AFLOW Total',
               'AFLOW Only', 'Total Separate', 'Matched (Both)']
-    values = [total_mat, mp_total, mp_only, aflow_total, aflow_only, total_sep, num_matches]
-    make_chart(values, labels, [graph_pdf, graph_png])
+    values = [total_all, total_mat, mp_total, mp_only, aflow_total, aflow_only, total_sep, num_matches]
+    make_chart(values, labels, [graph_pdf, graph_png], total_mat)
 
     # Summary (also saved to a text log)
     summary = (
@@ -207,7 +209,8 @@ def main():
         f"Common compounds (CSV)  : {common_csv}\n"
         f"AFLOW-only (CSV)        : {aflow_only_csv}\n"
         f"Comparison chart        : {graph_pdf} (+ .png)\n\n"
-        f"Summary (unique formula + space group)\n"
+        f"Summary (matched by formula + space group)\n"
+        f"  Total materials        : {total_all:,}  (all MP + AFLOW entries)\n"
         f"  Total unique materials : {total_mat:,}\n"
         f"  MP total               : {mp_total:,}\n"
         f"  AFLOW total            : {aflow_total:,}\n"

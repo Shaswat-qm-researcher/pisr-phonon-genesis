@@ -1,0 +1,23 @@
+# === Non-SCF bandstructure: read CHGCAR on line-mode k-path ===
+ISTART   = 0
+ICHARG   = 11
+LREAL    = .FALSE.
+PREC     = Accurate
+ENCUT    = 550
+ADDGRID  = .TRUE.
+
+NELM     = 200
+EDIFF    = 1E-06
+IALGO    = 38
+
+IBRION   = -1
+NSW      = 0
+
+ISMEAR   = 0
+SIGMA    = 0.05
+LORBIT   = 11
+
+LCHARG   = .FALSE.
+LWAVE    = .FALSE.
+
+NCORE    = 10

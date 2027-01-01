@@ -50,12 +50,12 @@ One sheet per property. Each sheet must contain a formula/ID column, the target 
 
 | Sheet name | Target column | Descriptor columns | DT source (MP only) |
 |---|---|---|---|
-| `Debye_temperature` | `DT` | `SM`, `YM`, `D`, `VPA` | Mixed: phonopy (1,394) + elastic (4,882) |
+| `Debye_temperature_MP` | `DT` | `SM`, `YM`, `D`, `VPA` | Mixed: phonopy (1,394) + elastic (4,882) |
 | `Cp_NA (300 K)` ★ | `Cp_300` (per cell), `Cp_NA_300` (per atom) | `NA`, `SM`, `YM`, `D`, `VPA` | — |
 | `Cp (300 K)` (superseded) | `Cp_300` | `NA`, `PR`, `PUGR`, `SM`, `VPA` | — |
 | `thermal_conductivity (300 K)` | `TC_300` | `SM`, `YM`, `NA`, `NE`, `D` | — |
 
-> The `Debye_temperature` sheet corresponds to the **manuscript run** (`Debye_temperature_phonopy` SISSO input folder), which uses a mixed Debye temperature dataset combining PDOS phonon calculations and elastic-constant-derived values from the Materials Project.
+> The `Debye_temperature_MP` sheet is the mixed MP dataset (PDOS phonon calculations and elastic-constant-derived values). Eq. 5 of the manuscript is evaluated on it.
 
 ### Optional: `symbol_conversion.txt`
 
@@ -94,13 +94,9 @@ jupyter notebook SISSO_postprocessing.ipynb
 Enter coefficient values when prompted (`c0`, `c1`, ...), then type the equation:
 
 ```python
-# Θ_D — MP (Debye_temperature_phonopy, MANUSCRIPT):
+# Θ_D — MP and AFLOW (MANUSCRIPT, Eq. 5):
 c0 + c1*((SM+YM)/VPA**(1/3)/((YM*D)**0.5))
-# c0 = -6.478,  c1 = 149.743
-
-# Θ_D — AFLOW:
-c0 + c1*((SM+YM)/VPA**(1/3)/((YM*D)**0.5))
-# c0 = -0.762,  c1 = 150.081
+# c0 = -0.691,  c1 = 150.054
 
 # C_p — AFLOW, new equation (MANUSCRIPT, Eq. 12):
 NA*(c0 + c1*(1/VPA)**(1/3)*(1/D)**(1/2)*(SM+YM)/SM**(1/3))

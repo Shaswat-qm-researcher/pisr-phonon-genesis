@@ -1,0 +1,28 @@
+# === Non-SCF DOS: dense uniform mesh, tetrahedron method ===
+ISTART   = 0
+ICHARG   = 11
+LREAL    = .FALSE.
+PREC     = Accurate
+ENCUT    = 550
+ADDGRID  = .TRUE.
+
+NELM     = 200
+EDIFF    = 1E-06
+IALGO    = 38
+
+IBRION   = -1
+NSW      = 0
+
+ISMEAR   = -5
+LORBIT   = 11
+NEDOS    = 2001
+
+LCHARG   = .FALSE.
+LWAVE    = .FALSE.
+
+KSPACING = 0.15
+
+NCORE    = 10
+
+ISPIN    = 2
+MAGMOM   = 6*5.0 3*0.0

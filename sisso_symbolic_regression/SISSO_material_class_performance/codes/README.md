@@ -168,7 +168,7 @@ A worked example is in `example_notebook.ipynb`.
 
 ## Results Summary
 
-> The MP Θ_D classifier results (`Debye_temp_MP_classified_materials.xlsx`) use the **manuscript dataset**: 6,276 compounds with Debye temperatures from a mix of PDOS phonon calculations (1,394 compounds, `PDOS_phonopy`) and elastic-constant-derived values (4,882 compounds, `sound_velocity_elastic`). This corresponds to the `Debye_temperature_phonopy` SISSO run.
+> The MP Θ_D classifier results (`Debye_temp_MP_classified_materials.xlsx`) use the **manuscript dataset**: 6,276 compounds with Debye temperatures from a mix of PDOS phonon calculations (1,394 compounds, `PDOS_phonopy`) and elastic-constant-derived values (4,882 compounds, `sound_velocity_elastic`). Predictions use Eq. 5 of the manuscript.
 
 ### Θ_D — MP dataset (6,276 compounds, phonopy + elastic)
 
