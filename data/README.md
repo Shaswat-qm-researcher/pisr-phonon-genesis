@@ -133,7 +133,7 @@ No API key required. The AFLUX API is accessed directly via HTTP — the compute
 
 ### Zenodo Phonon Database
 ```
-requests
+requests (see codes folder)
 ```
 Downloads MP Phonon DB v1.1 (Zenodo record 20196565). Supports parallel downloads, mid-tar resume, and SLURM/PBS batch jobs. The full dataset is >100 GB; run on a login/transfer node or a compute node with outbound internet access.
 
